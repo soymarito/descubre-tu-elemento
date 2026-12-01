@@ -1,524 +1,2142 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Descubre tu Elemento - Guía Interactiva</title>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <title>Descubre tu Elemento | Guía Interactiva con Inteligencia Artificial</title>
+    <!-- Meta tags SEO / Redes Sociales -->
+    <meta name="description" content="Descubre tu Elemento: confluencia entre tus talentos naturales y pasiones. Guía interactiva con dictado por voz, niveles desbloqueables y tarjeta descargable.">
+    <meta property="og:title" content="Descubre tu Elemento - Por Mario Espínola">
+    <meta property="og:description" content="Encuentra tu pasión y aptitudes innatas con el poder de la Inteligencia Artificial y la metodología de Sir Ken Robinson.">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS (Play CDN v3) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            200: '#c7d2fe',
+                            300: '#a5b4fc',
+                            400: '#818cf8',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            800: '#3730a3',
+                            900: '#312e81',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Font Awesome 6.5 -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <!-- PDF.js & Mammoth.js para importar PDFs y Word (.docx) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+
     <style>
         body {
-            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-            background-color: #f0f7ff;
-            color: #333;
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(145deg, #f8fafc 0%, #eef2ff 50%, #e2e8f0 100%);
+            min-height: 100vh;
         }
-        .accordion-item { border: 1px solid #dbeafe; border-radius: 8px; margin-bottom: 12px; background-color: white; overflow: hidden; }
-        .accordion-header { background-color: #dbeafe; padding: 15px; cursor: pointer; font-weight: 600; transition: all 0.3s ease; display: flex; justify-content: space-between; align-items: center; }
-        .accordion-header:hover { background-color: #bfdbfe; }
-        .accordion-content { padding: 0; max-height: 0; overflow: hidden; transition: max-height 0.5s ease-out; }
-        .accordion-content.active { max-height: 10000px; padding: 20px; transition: max-height 0.7s ease-in; }
-        .section-title { margin-top: 20px; margin-bottom: 10px; font-weight: 600; color: #3b82f6; }
-        textarea { resize: vertical; min-height: 80px; width: 100%; border-radius: 6px; border: 1px solid #bfdbfe; padding: 12px; margin-top: 6px; margin-bottom: 12px; transition: border-color 0.3s ease; }
-        textarea:focus { outline: none; border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2); }
-        .btn { padding: 8px 15px; border-radius: 6px; font-weight: 500; cursor: pointer; transition: all 0.3s ease; display: inline-flex; align-items: center; justify-content: center; gap: 6px; margin-bottom: 8px; }
-        .btn-primary { background-color: #3b82f6; color: white; }
-        .btn-primary:hover { background-color: #2563eb; }
-        .btn-secondary { background-color: #f3f4f6; color: #4b5563; border: 1px solid #d1d5db; }
-        .btn-secondary:hover { background-color: #e5e7eb; }
-        .btn-danger { background-color: #ef4444; color: white; }
-        .btn-danger:hover { background-color: #dc2626; }
-        .recording-indicator { color: #ef4444; display: none; font-size: 0.875rem; margin-left: 10px; animation: pulse 1.5s infinite; }
-        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
-        .save-indicator { color: #22c55e; opacity: 0; transition: opacity 0.3s ease; font-size: 0.875rem; position: fixed; bottom: 20px; right: 20px; background-color: white; padding: 8px 15px; border-radius: 6px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); z-index: 100; }
-        .question-container { background-color: #f8fafc; padding: 15px; border-radius: 6px; margin-bottom: 15px; border-left: 3px solid #3b82f6; }
-        #exportTextArea { min-height: 250px; background-color: #f3f4f6; font-family: monospace; white-space: pre-wrap; /* Para respetar saltos de línea en el prompt */ }
-        .microphone-tooltip { display: block; font-size: 0.75rem; color: #6b7280; margin-top: 2px; margin-bottom: 10px; font-style: italic; }
-        @media (max-width: 768px) { .container { padding-left: 16px; padding-right: 16px; } }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.03);
+        }
+
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.45s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease;
+            opacity: 0;
+        }
+        .accordion-content.active {
+            max-height: 9000px;
+            opacity: 1;
+        }
+
+        textarea { transition: all 0.25s ease; }
+        textarea:focus {
+            outline: none;
+            border-color: #6366f1;
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
+            background-color: #ffffff;
+        }
+
+        @keyframes pulse-ring {
+            0% { transform: scale(0.97); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+            100% { transform: scale(0.97); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+
+        .recording-active {
+            animation: pulse-ring 1.6s infinite cubic-bezier(0.45, 0, 0.55, 1);
+            background-color: #ef4444 !important;
+            color: #ffffff !important;
+            border-color: #dc2626 !important;
+        }
+
+        @keyframes wave {
+            0%, 100% { height: 4px; }
+            50% { height: 14px; }
+        }
+        .wave-bar { animation: wave 1s ease-in-out infinite; }
+        .wave-bar:nth-child(2) { animation-delay: 0.15s; }
+        .wave-bar:nth-child(3) { animation-delay: 0.3s; }
+        .wave-bar:nth-child(4) { animation-delay: 0.45s; }
+
+        #toast-container {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .toast {
+            transform: translateX(120%);
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .toast.show { transform: translateX(0); }
+
+        .badge-unlocked {
+            background: linear-gradient(135deg, #4f46e5 0%, #9333ea 100%) !important;
+            color: white !important;
+            border-color: #4338ca !important;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+        }
+
+        /* Modo Oscuro Elegante */
+        body.dark-mode {
+            background: linear-gradient(145deg, #0b1120 0%, #0f172a 50%, #1e1b4b 100%) !important;
+            color: #e2e8f0 !important;
+        }
+        body.dark-mode .glass-card {
+            background: rgba(15, 23, 42, 0.88) !important;
+            border-color: rgba(255, 255, 255, 0.1) !important;
+            color: #f1f5f9 !important;
+        }
+        body.dark-mode .accordion-header {
+            background-color: rgba(30, 41, 59, 0.7) !important;
+        }
+        body.dark-mode .accordion-header:hover {
+            background-color: rgba(51, 65, 85, 0.8) !important;
+        }
+        body.dark-mode .accordion-content {
+            background-color: #0f172a !important;
+        }
+        body.dark-mode h1, body.dark-mode h2, body.dark-mode h3, body.dark-mode h5, body.dark-mode label, body.dark-mode .text-slate-900, body.dark-mode .text-slate-800 {
+            color: #f8fafc !important;
+        }
+        body.dark-mode .text-slate-600, body.dark-mode .text-slate-500, body.dark-mode .text-slate-700 {
+            color: #94a3b8 !important;
+        }
+        body.dark-mode textarea, body.dark-mode input[type="text"], body.dark-mode select {
+            background-color: #1e293b !important;
+            border-color: #334155 !important;
+            color: #f8fafc !important;
+        }
+        body.dark-mode textarea:focus, body.dark-mode input[type="text"]:focus {
+            background-color: #0f172a !important;
+            border-color: #6366f1 !important;
+        }
+        body.dark-mode .btn-mic {
+            background-color: #1e293b !important;
+            border-color: #334155 !important;
+            color: #e2e8f0 !important;
+        }
+        body.dark-mode .btn-mic:hover {
+            background-color: #334155 !important;
+        }
+        body.dark-mode .bg-slate-50\/80, body.dark-mode .bg-slate-100, body.dark-mode .bg-white\/70 {
+            background-color: rgba(30, 41, 59, 0.7) !important;
+            border-color: #334155 !important;
+        }
+        body.dark-mode .border-slate-100, body.dark-mode .border-slate-200 {
+            border-color: #1e293b !important;
+        }
+        .live-interim-box {
+            background: rgba(99, 102, 241, 0.08);
+            border: 1px dashed rgba(99, 102, 241, 0.5);
+            color: #3730a3;
+        }
+        body.dark-mode .live-interim-box {
+            background: rgba(99, 102, 241, 0.16) !important;
+            border-color: rgba(129, 140, 248, 0.45) !important;
+            color: #c7d2fe !important;
+        }
+        body.dark-mode .inapp-warning {
+            background: rgba(120, 53, 15, 0.35) !important;
+            border-color: rgba(251, 191, 36, 0.45) !important;
+            color: #fde68a !important;
+        }
+
+        @media print {
+            body { background: white !important; }
+            .no-print { display: none !important; }
+            .accordion-content { max-height: none !important; opacity: 1 !important; display: block !important; overflow: visible !important; }
+            .glass-card { box-shadow: none !important; border: 1px solid #e2e8f0 !important; }
+            .print-header { display: block !important; }
+        }
     </style>
 </head>
-<body>
-    <div class="container mx-auto px-4 py-8 max-w-4xl">
-        <header class="text-center mb-8">
-            <h1 class="text-3xl font-bold text-blue-600">Guía Interactiva: Descubre tu Elemento</h1>
-            <div class="mt-2 text-gray-600">
-                <p>Por: Mario Espínola</p>
-                <p class="text-sm italic">Inspirado en diversas experiencias y autores, tomando el concepto de 'El Elemento' de Sir Ken Robinson.</p>
-            </div>
-        </header>
+<body class="text-slate-800 antialiased pb-20">
 
-        <div class="bg-white p-6 rounded-lg shadow mb-8">
-            <h2 class="text-xl font-semibold mb-3">¿Qué es "El Elemento"?</h2>
-            <p class="mb-4">
-                Según Sir Ken Robinson, "El Elemento" es ese punto donde confluye lo que se te da bien (tus aptitudes naturales) y lo que amas hacer (tus pasiones). 
-                Esta guía te ayudará a explorar tu propio "Elemento" a través de una serie de preguntas reflexivas.
-            </p>
-            <p class="text-sm bg-blue-50 p-3 rounded-md border-l-4 border-blue-500">
-                <strong>Instrucciones Clave:</strong>
-                <ol class="list-decimal list-inside ml-4 mt-2">
-                    <li>Completa las Fases 1 y 2 de reflexión.</li>
-                    <li>Usa el botón "<strong>Exportar para Análisis Inicial (Prompt 1)</strong>" y envía el texto generado a una Inteligencia Artificial (IA) de tu elección.</li>
-                    <li>Pega el análisis que te proporcione la IA en el campo "Análisis Recibido de la IA" dentro de esta guía.</li>
-                    <li>Con la nueva perspectiva del análisis, completa la Fase 3 (Planificación y Acción).</li>
-                    <li>Finalmente, usa el botón "<strong>Exportar para Feedback de Planes (Prompt 2)</strong>" para obtener una revisión detallada de tus planes por la IA.</li>
-                </ol>
-                Tu progreso se guardará automáticamente en este navegador.
-            </p>
-            <div id="saveIndicator" class="save-indicator"><i class="fas fa-check-circle"></i> Progreso guardado</div>
-        </div>
-
-        <!-- Fase 1 (Contenido HTML de Fase 1) -->
-        <div class="accordion-item">
-            <div class="accordion-header" data-accordion="fase1">
-                <span>Fase 1: Reflexión sobre el Pasado y el Presente</span>
-                <i class="fas fa-chevron-down transition-transform duration-300"></i>
-            </div>
-            <div class="accordion-content" id="fase1">
-                <h3 class="section-title">Recuerdos de la Infancia</h3>
-                <div class="question-container"><label for="q1_1" class="font-medium block mb-1">1. ¿Qué actividades disfrutabas tanto de niño/a que perdías la noción del tiempo?</label><textarea id="q1_1" rows="3" placeholder="Escribe tu respuesta aquí..."></textarea><button class="btn btn-secondary record-btn" data-target="q1_1"><i class="fas fa-microphone"></i> Grabar</button><span class="recording-indicator" id="recording-q1_1"><i class="fas fa-circle"></i> Grabando...</span><span class="microphone-tooltip">¿Prefieres hablar? Cuéntame como si hablaras con un amigo.</span></div>
-                <div class="question-container"><label for="q1_2" class="font-medium block mb-1">2. ¿Qué habilidades o destrezas te destacaban entre tus compañeros cuando eras niño/a?</label><textarea id="q1_2" rows="3" placeholder="Escribe tu respuesta aquí..."></textarea><button class="btn btn-secondary record-btn" data-target="q1_2"><i class="fas fa-microphone"></i> Grabar</button><span class="recording-indicator" id="recording-q1_2"><i class="fas fa-circle"></i> Grabando...</span><span class="microphone-tooltip">¿Prefieres hablar? Cuéntame como si hablaras con un amigo.</span></div>
-                <div class="question-container"><label for="q1_3" class="font-medium block mb-1">3. ¿Qué sueños o aspiraciones tenías en tu infancia sobre lo que querías ser o hacer?</label><textarea id="q1_3" rows="3" placeholder="Escribe tu respuesta aquí..."></textarea><button class="btn btn-secondary record-btn" data-target="q1_3"><i class="fas fa-microphone"></i> Grabar</button><span class="recording-indicator" id="recording-q1_3"><i class="fas fa-circle"></i> Grabando...</span><span class="microphone-tooltip">¿Prefieres hablar? Cuéntame como si hablaras con un amigo.</span></div>
-                <h3 class="section-title">Experiencias de Fluidez</h3>
-                <div class="question-container"><label for="q1_4" class="font-medium block mb-1">1. ¿En qué actividades o tareas actuales pierdes la noción del tiempo cuando las realizas?</label><textarea id="q1_4" rows="3" placeholder="Escribe tu respuesta aquí..."></textarea><button class="btn btn-secondary record-btn" data-target="q1_4"><i class="fas fa-microphone"></i> Grabar</button><span class="recording-indicator" id="recording-q1_4"><i class="fas fa-circle"></i> Grabando...</span><span class="microphone-tooltip">¿Prefieres hablar? Cuéntame como si hablaras con un amigo.</span></div>
-                <div class="question-container"><label for="q1_5" class="font-medium block mb-1">2. ¿Qué actividades te producen una sensación de satisfacción profunda al realizarlas?</label><textarea id="q1_5" rows="3" placeholder="Escribe tu respuesta aquí..."></textarea><button class="btn btn-secondary record-btn" data-target="q1_5"><i class="fas fa-microphone"></i> Grabar</button><span class="recording-indicator" id="recording-q1_5"><i class="fas fa-circle"></i> Grabando...</span><span class="microphone-tooltip">¿Prefieres hablar? Cuéntame como si hablaras con un amigo.</span></div>
-                <h3 class="section-title">Fortalezas y Debilidades</h3>
-                <div class="question-container"><label for="q1_6" class="font-medium block mb-1">1. ¿Qué habilidades o talentos te han reconocido otras personas?</label><textarea id="q1_6" rows="3" placeholder="Escribe tu respuesta aquí..."></textarea><button class="btn btn-secondary record-btn" data-target="q1_6"><i class="fas fa-microphone"></i> Grabar</button><span class="recording-indicator" id="recording-q1_6"><i class="fas fa-circle"></i> Grabando...</span><span class="microphone-tooltip">¿Prefieres hablar? Cuéntame como si hablaras con un amigo.</span></div>
-                <div class="question-container"><label for="q1_7" class="font-medium block mb-1">2. ¿Qué tareas o actividades realizas con facilidad mientras que otros parecen esforzarse con ellas?</label><textarea id="q1_7" rows="3" placeholder="Escribe tu respuesta aquí..."></textarea><button class="btn btn-secondary record-btn" data-target="q1_7"><i class="fas fa-microphone"></i> Grabar</button><span class="recording-indicator" id="recording-q1_7"><i class="fas fa-circle"></i> Grabando...</span><span class="microphone-tooltip">¿Prefieres hablar? Cuéntame como si hablaras con un amigo.</span></div>
-                <div class="question-container"><label for="q1_8" class="font-medium block mb-1">3. ¿En qué áreas sientes que tienes limitaciones o dificultades?</label><textarea id="q1_8" rows="3" placeholder="Escribe tu respuesta aquí..."></textarea><button class="btn btn-secondary record-btn" data-target="q1_8"><i class="fas fa-microphone"></i> Grabar</button><span class="recording-indicator" id="recording-q1_8"><i class="fas fa-circle"></i> Grabando...</span><span class="microphone-tooltip">¿Prefieres hablar? Cuéntame como si hablaras con un amigo.</span></div>
-            </div>
-        </div>
-
-        <!-- Fase 2 (Contenido HTML de Fase 2) -->
-        <div class="accordion-item">
-            <div class="accordion-header" data-accordion="fase2">
-                <span>Fase 2: Exploración y Apertura a Nuevas Posibilidades</span>
-                <i class="fas fa-chevron-down transition-transform duration-300"></i>
-            </div>
-            <div class="accordion-content" id="fase2">
-                <h3 class="section-title">Intereses y Curiosidades</h3>
-                <div class="question-container"><label for="q2_1" class="font-medium block mb-1">1. ¿Qué temas o actividades te generan verdadera curiosidad?</label><textarea id="q2_1" rows="3" placeholder="Escribe tu respuesta aquí..."></textarea><button class="btn btn-secondary record-btn" data-target="q2_1"><i class="fas fa-microphone"></i> Grabar</button><span class="recording-indicator" id="recording-q2_1"><i class="fas fa-circle"></i> Grabando...</span><span class="microphone-tooltip">¿Prefieres hablar? Cuéntame como si hablaras con un amigo.</span></div>
-                <div class="question-container"><label for="q2_2" class="font-medium block mb-1">2. ¿Qué contenidos (libros, videos, podcasts) consumes en tu tiempo libre?</label><textarea id="q2_2" rows="3" placeholder="Escribe tu respuesta aquí..."></textarea><button class="btn btn-secondary record-btn" data-target="q2_2"><i class="fas fa-microphone"></i> Grabar</button><span class="recording-indicator" id="recording-q2_2"><i class="fas fa-circle"></i> Grabando...</span><span class="microphone-tooltip">¿Prefieres hablar? Cuéntame como si hablaras con un amigo.</span></div>
-                <h3 class="section-title">Valores y Propósito</h3>
-                <div class="question-container"><label for="q2_3" class="font-medium block mb-1">1. ¿Qué valores son fundamentales en tu vida?</label><textarea id="q2_3" rows="3" placeholder="Escribe tu respuesta aquí..."></textarea><button class="btn btn-secondary record-btn" data-target="q2_3"><i class="fas fa-microphone"></i> Grabar</button><span class="recording-indicator" id="recording-q2_3"><i class="fas fa-circle"></i> Grabando...</span><span class="microphone-tooltip">¿Prefieres hablar? Cuéntame como si hablaras con un amigo.</span></div>
-                <div class="question-container"><label for="q2_4" class="font-medium block mb-1">2. ¿Qué tipo de impacto te gustaría generar en tu entorno o en el mundo?</label><textarea id="q2_4" rows="3" placeholder="Escribe tu respuesta aquí..."></textarea><button class="btn btn-secondary record-btn" data-target="q2_4"><i class="fas fa-microphone"></i> Grabar</button><span class="recording-indicator" id="recording-q2_4"><i class="fas fa-circle"></i> Grabando...</span><span class="microphone-tooltip">¿Prefieres hablar? Cuéntame como si hablaras con un amigo.</span></div>
-                <h3 class="section-title">Exploración de Posibilidades</h3>
-                <div class="question-container"><label for="q2_5" class="font-medium block mb-1">1. ¿Qué profesiones, carreras o actividades has considerado que podrían alinearse con tus talentos y pasiones?</label><textarea id="q2_5" rows="3" placeholder="Escribe tu respuesta aquí..."></textarea><button class="btn btn-secondary record-btn" data-target="q2_5"><i class="fas fa-microphone"></i> Grabar</button><span class="recording-indicator" id="recording-q2_5"><i class="fas fa-circle"></i> Grabando...</span><span class="microphone-tooltip">¿Prefieres hablar? Cuéntame como si hablaras con un amigo.</span></div>
-                <div class="question-container"><label for="q2_6" class="font-medium block mb-1">2. ¿Qué personas admiras y por qué? ¿Qué aspectos de sus carreras o vidas te resultan atractivos?</label><textarea id="q2_6" rows="3" placeholder="Escribe tu respuesta aquí..."></textarea><button class="btn btn-secondary record-btn" data-target="q2_6"><i class="fas fa-microphone"></i> Grabar</button><span class="recording-indicator" id="recording-q2_6"><i class="fas fa-circle"></i> Grabando...</span><span class="microphone-tooltip">¿Prefieres hablar? Cuéntame como si hablaras con un amigo.</span></div>
-            </div>
-        </div>
-
-        <!-- Fase 3 (Contenido HTML de Fase 3) -->
-         <div class="accordion-item">
-            <div class="accordion-header" data-accordion="fase3">
-                <span>Fase 3: Planificación y Acción</span>
-                <i class="fas fa-chevron-down transition-transform duration-300"></i>
-            </div>
-            <div class="accordion-content" id="fase3">
-                 <p class="text-sm bg-yellow-50 p-3 rounded-md border-l-4 border-yellow-500 mb-4">
-                    <strong>Nota:</strong> Es recomendable completar esta fase después de haber reflexionado sobre el análisis inicial de la IA (obtenido con el Prompt 1).
-                </p>
-                <h3 class="section-title">Metas y Objetivos</h3>
-                <div class="question-container"><label for="q3_1" class="font-medium block mb-1">1. ¿Qué metas a corto plazo (3-6 meses) podrías establecer para explorar tu "elemento"?</label><textarea id="q3_1" rows="3" placeholder="Escribe tu respuesta aquí..."></textarea><button class="btn btn-secondary record-btn" data-target="q3_1"><i class="fas fa-microphone"></i> Grabar</button><span class="recording-indicator" id="recording-q3_1"><i class="fas fa-circle"></i> Grabando...</span><span class="microphone-tooltip">¿Prefieres hablar? Cuéntame como si hablaras con un amigo.</span></div>
-                <div class="question-container"><label for="q3_2" class="font-medium block mb-1">2. ¿Qué objetivos a mediano plazo (1-2 años) te gustaría alcanzar en relación con tu desarrollo personal o profesional?</label><textarea id="q3_2" rows="3" placeholder="Escribe tu respuesta aquí..."></textarea><button class="btn btn-secondary record-btn" data-target="q3_2"><i class="fas fa-microphone"></i> Grabar</button><span class="recording-indicator" id="recording-q3_2"><i class="fas fa-circle"></i> Grabando...</span><span class="microphone-tooltip">¿Prefieres hablar? Cuéntame como si hablaras con un amigo.</span></div>
-                <h3 class="section-title">Plan de Acción</h3>
-                <div class="question-container"><label for="q3_3" class="font-medium block mb-1">1. ¿Qué recursos (cursos, libros, mentores, herramientas) necesitas para avanzar hacia tus metas?</label><textarea id="q3_3" rows="3" placeholder="Escribe tu respuesta aquí..."></textarea><button class="btn btn-secondary record-btn" data-target="q3_3"><i class="fas fa-microphone"></i> Grabar</button><span class="recording-indicator" id="recording-q3_3"><i class="fas fa-circle"></i> Grabando...</span><span class="microphone-tooltip">¿Prefieres hablar? Cuéntame como si hablaras con un amigo.</span></div>
-                <div class="question-container"><label for="q3_4" class="font-medium block mb-1">2. ¿Qué obstáculos prevés y cómo planeas superarlos?</label><textarea id="q3_4" rows="3" placeholder="Escribe tu respuesta aquí..."></textarea><button class="btn btn-secondary record-btn" data-target="q3_4"><i class="fas fa-microphone"></i> Grabar</button><span class="recording-indicator" id="recording-q3_4"><i class="fas fa-circle"></i> Grabando...</span><span class="microphone-tooltip">¿Prefieres hablar? Cuéntame como si hablaras con un amigo.</span></div>
-                <div class="question-container"><label for="q3_5" class="font-medium block mb-1">3. ¿Cómo medirás tu progreso hacia tus metas?</label><textarea id="q3_5" rows="3" placeholder="Escribe tu respuesta aquí..."></textarea><button class="btn btn-secondary record-btn" data-target="q3_5"><i class="fas fa-microphone"></i> Grabar</button><span class="recording-indicator" id="recording-q3_5"><i class="fas fa-circle"></i> Grabando...</span><span class="microphone-tooltip">¿Prefieres hablar? Cuéntame como si hablaras con un amigo.</span></div>
-            </div>
-        </div>
-
-        <!-- Análisis y Exportación - ACTUALIZADO SIN ANÁLISIS DE PALABRAS CLAVE Y CON DOS BOTONES -->
-        <div class="accordion-item">
-            <div class="accordion-header" data-accordion="analisis">
-                <span>Análisis y Exportación</span>
-                <i class="fas fa-chevron-down transition-transform duration-300"></i>
-            </div>
-            <div class="accordion-content" id="analisis">
-                <h3 class="section-title">Tu Síntesis del "Elemento"</h3>
-                <div class="question-container">
-                    <label for="sintesis" class="font-medium block mb-1">A partir de todas tus reflexiones, ¿cómo describirías tu "Elemento"?</label>
-                    <textarea id="sintesis" rows="5" placeholder="Escribe tu síntesis aquí..."></textarea>
-                    <button class="btn btn-secondary record-btn" data-target="sintesis"><i class="fas fa-microphone"></i> Grabar Síntesis</button>
-                    <span class="recording-indicator" id="recording-sintesis"><i class="fas fa-circle"></i> Grabando...</span>
-                    <span class="microphone-tooltip">¿Prefieres hablar? Cuéntame como si hablaras con un amigo.</span>
-                </div>
-                
-                <h3 class="section-title">Análisis Recibido de la IA (Opcional)</h3>
-                <p class="text-sm text-gray-600 mb-3">Pega aquí el análisis de la IA sobre tus Fases 1 y 2. Esto se incluirá al exportar para el feedback de planes (Prompt 2).</p>
-                <div class="question-container">
-                    <label for="aiReceivedAnalysis" class="font-medium block mb-1">Respuesta/Análisis de la IA (sobre Fases 1 y 2):</label>
-                    <textarea id="aiReceivedAnalysis" rows="8" placeholder="Pega aquí el análisis que te proporcionó la IA..."></textarea>
-                </div>
-                                
-                <h3 class="section-title mt-6">Exportar para Análisis con IA</h3>
-                <div class="mb-4">
-                    <p class="text-sm text-gray-600 mb-2"><strong>Paso 1:</strong> Después de completar Fases 1 y 2 (y opcionalmente tu Síntesis), usa este botón para el análisis inicial:</p>
-                    <button id="exportInitialAnalysisBtn" class="btn btn-primary w-full md:w-auto"><i class="fas fa-file-export"></i> Exportar para Análisis Inicial (Prompt 1)</button>
-                </div>
-                <div>
-                    <p class="text-sm text-gray-600 mb-2"><strong>Paso 2:</strong> Después de completar la Fase 3 y haber pegado el análisis inicial de la IA (en el campo de arriba), usa este botón para obtener feedback sobre tus planes:</p>
-                    <button id="exportPlanFeedbackBtn" class="btn btn-primary w-full md:w-auto"><i class="fas fa-file-export"></i> Exportar para Feedback de Planes (Prompt 2)</button>
-                </div>
-                
-                <div id="exportArea" class="hidden mt-6">
-                    <textarea id="exportTextArea" class="mb-4" readonly></textarea>
-                    <button id="copyExportBtn" class="btn btn-secondary"><i class="fas fa-copy"></i> Copiar al Portapapeles</button>
-                </div>
-                
-                <div id="promptsReference" class="bg-gray-50 p-4 rounded-md mt-6 hidden">
-                    <h4 class="font-semibold mb-2">Prompts de Referencia (Estos se incluyen automáticamente en la exportación):</h4>
-                    <div class="mb-3">
-                        <p class="font-medium">Prompt 1 (Para Análisis Inicial):</p>
-                        <p id="prompt1-text-ref" class="text-sm bg-white p-3 rounded border border-gray-200" style="white-space: pre-wrap;">Rol: Eres un coach experto en desarrollo personal y orientación vocacional con profunda experiencia en ayudar a las personas a identificar sus talentos innatos, pasiones auténticas y propósito de vida, inspirándote en conceptos como "El Elemento" de Sir Ken Robinson. Tu objetivo es analizar exhaustivamente las siguientes reflexiones personales para descubrir la esencia de mi "Elemento".
-
-Tarea:
-1.  **Análisis Detallado de Patrones y Conexiones:**
-    *   Lee cuidadosamente todas mis respuestas de las Fases 1 (Reflexión sobre el Pasado y el Presente) y Fase 2 (Exploración y Apertura a Nuevas Posibilidades).
-    *   Identifica temas recurrentes, palabras clave significativas, valores consistentemente mencionados, habilidades que emergen tanto de mis disfrutes pasados como de mis aptitudes actuales.
-    *   Busca contradicciones aparentes o áreas de tensión que podrían revelar miedos o anhelos no expresados directamente.
-    *   Conecta mis recuerdos de la infancia con mis experiencias actuales de fluidez y mis intereses declarados. ¿Qué hilos conductores observas?
-
-2.  **Identificación de Talentos Naturales (Aptitudes):**
-    *   Basándote en mis respuestas sobre actividades que realizo con facilidad, lo que otros reconocen en mí y mis propias percepciones, ¿cuáles parecen ser mis 3-5 talentos o aptitudes más destacadas? Sé específico (ej. "pensamiento analítico", "comunicación empática", "creatividad visual", "habilidad para organizar sistemas complejos", "destreza manual fina").
-
-3.  **Identificación de Pasiones Genuinas (Intereses que Energizan):**
-    *   Considerando las actividades donde pierdo la noción del tiempo, los temas que me generan curiosidad y lo que me produce satisfacción profunda, ¿cuáles son mis 2-4 pasiones o áreas de interés más intensas y auténticas?
-
-4.  **Definición Preliminar de mi "Elemento":**
-    *   Describe en 2-3 frases cómo podrías definir mi "Elemento" en este momento, es decir, la confluencia donde mis talentos naturales (punto 2) y mis pasiones genuinas (punto 3) parecen encontrarse de manera más potente.
-
-5.  **Sugerencia de Caminos Potenciales (3-5 opciones):**
-    *   Basándote en TODO el análisis anterior (patrones, talentos, pasiones, definición del "Elemento"), sugiere entre 3 y 5 caminos profesionales, roles, áreas de estudio o tipos de emprendimiento que parezcan particularmente alineados con lo que he expresado.
-    *   Para CADA sugerencia, explica detalladamente:
-        *   Por qué consideras que este camino se alinea con mi "Elemento" (menciona talentos y pasiones específicas de mi perfil que encajarían).
-        *   Qué aspectos de mis respuestas respaldan esta sugerencia.
-        *   Posibles desafíos o áreas de desarrollo a considerar si eligiera este camino, basándote en mis reflexiones.
-
-6.  **Preguntas Adicionales para Profundizar (Opcional, si lo ves necesario):**
-    *   Si identificas alguna área clave donde mis reflexiones son superficiales o contradictorias y que podría ser crucial explorar más, formula 1-2 preguntas específicas que me ayudarían a clarificar ese punto para un futuro análisis.
-
-Formato de Respuesta Esperado:
-Por favor, estructura tu respuesta de forma clara, utilizando encabezados para cada una de las 6 secciones anteriores. Sé profundo, empático y constructivo en tu análisis. Mi objetivo es obtener una comprensión clara y accionable de mi potencial.
-
-A continuación, mis respuestas:</p>
-                    </div>
-                    <div>
-                        <p class="font-medium">Prompt 2 (Para Feedback sobre Planes):</p>
-                        <p id="prompt2-text-ref" class="text-sm bg-white p-3 rounded border border-gray-200" style="white-space: pre-wrap;">Rol: Eres un mentor y estratega de desarrollo profesional experimentado, con habilidad para evaluar planes de acción y ofrecer retroalimentación constructiva y específica. Ya has realizado un análisis inicial sobre mis talentos y pasiones (mi "Elemento"). Ahora, necesito tu perspectiva sobre mis planes concretos.
-
-Contexto Previo (Incluido en los datos que te proporciono):
-*   Mis reflexiones de Fase 1 (Pasado y Presente) y Fase 2 (Exploración).
-*   El análisis inicial de IA que recibí sobre mi "Elemento" (si lo he incluido).
-*   Mi propia "Síntesis del Elemento" (si la he incluido).
-
-Tarea Principal: Análisis y Feedback de mis Planes de Acción (Fase 3)
-Analiza en detalle mis respuestas de la Fase 3 (Metas y Objetivos, Plan de Acción, Recursos, Obstáculos, Medición de Progreso). Tu objetivo es evaluar la coherencia, viabilidad y potencial de estos planes en relación con todo el contexto previo.
-
-Considera específicamente:
-1.  **Alineación con el "Elemento":**
-    *   ¿Mis metas y planes de acción (Fase 3) son coherentes y están bien alineados con los talentos, pasiones y la definición de mi "Elemento" identificados previamente (en Fases 1, 2, análisis de IA previo y mi síntesis)? Explica dónde ves una fuerte alineación y dónde podría haber desconexiones.
-
-2.  **Viabilidad y Realismo de las Metas (SMART):**
-    *   Evalúa mis metas a corto y mediano plazo. ¿Son Específicas, Medibles, Alcanzables, Relevantes y con Plazos definidos (SMART)?
-    *   ¿Son realistas dado mi contexto actual (habilidades, recursos mencionados, posibles limitaciones)? ¿Son suficientemente ambiciosas para motivarme pero no tanto como para ser abrumadoras?
-
-3.  **Robustez del Plan de Acción:**
-    *   ¿Los recursos que he identificado son adecuados y suficientes? ¿Hay otros que podría considerar?
-    *   ¿Mi identificación de obstáculos es completa? ¿Mis estrategias para superarlos son sólidas y proactivas? ¿Qué otros posibles obstáculos podría haber pasado por alto?
-    *   ¿Mis métodos para medir el progreso son claros y efectivos?
-
-4.  **Oportunidades No Consideradas o Puntos Ciegos:**
-    *   Basándote en todo el material, ¿hay oportunidades, caminos alternativos o ajustes a mis planes que no estoy considerando y que podrían ser beneficiosos o estar mejor alineados con mi "Elemento"?
-    *   ¿Identificas algún "punto ciego" en mi planificación o autoevaluación?
-
-5.  **Sugerencias Específicas y Accionables para Refinar el Plan:**
-    *   Proporciona de 3 a 5 sugerencias concretas y accionables para mejorar, refinar o fortalecer mi plan de acción (Fase 3). Estas sugerencias deben ser prácticas y ayudarme a maximizar mis posibilidades de éxito y satisfacción.
-
-6.  **Fortalezas a Potenciar y Desafíos a Gestionar en la Ejecución:**
-    *   ¿Qué fortalezas personales (identificadas en Fases 1 y 2) debería potenciar especialmente al ejecutar estos planes?
-    *   ¿Qué posibles desafíos (basados en mis limitaciones o miedos expresados) debería tener especial cuidado en gestionar?
-
-Formato de Respuesta Esperado:
-Por favor, organiza tu feedback de manera clara, utilizando encabezados para cada uno de los 6 puntos anteriores. Tu tono debe ser el de un mentor constructivo, honesto y alentador. El objetivo es que yo pueda tomar mis planes actuales y llevarlos al siguiente nivel de efectividad.
-
-Mis datos completos (Fases 1, 2, 3, análisis de IA previo, síntesis) están a continuación:</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="mt-8 text-center">
-            <button id="clearAllBtn" class="btn btn-danger"><i class="fas fa-trash-alt"></i> Limpiar Todas las Respuestas</button>
-        </div>
-        
-        <footer class="mt-12 text-center text-gray-500 text-sm">
-            <p>© 2024 - Aplicación Web "Descubre tu Elemento" - Por Mario Espínola</p>
-            <p class="mt-1">Inspirado en Sir Ken Robinson y otros.</p>
-        </footer>
+    <!-- Barra de Progreso Superior Fija -->
+    <div class="fixed top-0 left-0 w-full h-1.5 bg-slate-200 z-50 no-print">
+        <div id="topProgressBar" class="h-full bg-gradient-to-r from-brand-500 via-purple-500 to-pink-500 transition-all duration-500" style="width: 0%;"></div>
     </div>
 
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 pt-8">
+        
+        <!-- Header Principal -->
+        <header class="text-center mb-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4 no-print">
+                <div class="flex items-center gap-2">
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-brand-100 text-brand-800 border border-brand-200">
+                        <i class="fa-solid fa-sparkles mr-1.5 text-brand-600"></i> Edición Inteligencia Artificial
+                    </span>
+                    <span id="progressBadge" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200">
+                        0% completado
+                    </span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span class="hidden sm:inline text-xs text-slate-500 font-medium">
+                        Por <strong class="text-slate-700">Mario Espínola</strong> • Inspirado en <strong class="text-slate-700">Sir Ken Robinson</strong>
+                    </span>
+                    <button id="darkModeToggleBtn" type="button" class="text-xs text-slate-600 hover:text-brand-600 font-semibold flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/80 border border-slate-200 shadow-sm transition-all">
+                        <i id="darkModeIcon" class="fa-solid fa-moon text-slate-700"></i>
+                        <span id="darkModeText">Modo Oscuro</span>
+                    </button>
+                </div>
+            </div>
+
+            <h1 class="text-4xl sm:text-5xl font-black text-slate-900 tracking-tight mb-2">
+                Descubre tu <span class="bg-clip-text text-transparent bg-gradient-to-r from-brand-600 to-purple-600">Elemento</span>
+            </h1>
+            <p class="text-sm sm:text-base text-slate-600 max-w-2xl mx-auto font-light leading-relaxed">
+                El punto de encuentro entre tus <strong>aptitudes naturales</strong> y tus <strong>pasiones auténticas</strong>, potenciado con Inteligencia Artificial.
+            </p>
+        </header>
+
+        <!-- Aviso automático si se abre desde navegador interno de Instagram / TikTok / Facebook -->
+        <div id="inAppBrowserWarning" class="hidden inapp-warning no-print rounded-2xl p-4 mb-5 bg-amber-50 border border-amber-300 text-amber-950 text-xs sm:text-sm shadow-sm">
+            <div class="flex items-start gap-3">
+                <i class="fa-solid fa-triangle-exclamation text-amber-500 text-lg mt-0.5 flex-shrink-0"></i>
+                <div class="flex-1 leading-relaxed">
+                    <strong class="block mb-0.5">¿Abriste este enlace desde Instagram, Facebook o TikTok?</strong>
+                    Los navegadores internos de las redes sociales a veces limitan el micrófono. Para dictar por voz sin cortes, toca los <strong>tres puntitos (⋮)</strong> arriba a la derecha y elige <strong>"Abrir en Chrome / Safari"</strong>, o usa el micrófono de tu teclado directamente en cada cuadro.
+                </div>
+                <button id="dismissInAppWarningBtn" type="button" class="text-amber-700 hover:text-amber-900 p-1 flex-shrink-0" aria-label="Cerrar aviso">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- PANEL DE SESIÓN / PARTICIPANTE & INSIGNIAS GAMIFICADAS -->
+        <div class="glass-card rounded-2xl p-5 mb-6 border border-white/90">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+                <!-- Datos de la Persona / Sesión -->
+                <div class="lg:col-span-7 flex flex-col gap-3">
+                    <div class="w-full">
+                        <label for="participantName" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                            <i class="fa-solid fa-user-astronaut text-brand-600 mr-1.5"></i> Nombre del Participante / Cliente
+                        </label>
+                        <input type="text" id="participantName" placeholder="Tu nombre o el de tu entrevistado..." class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm bg-white focus:outline-none focus:border-brand-500 font-semibold text-slate-800 shadow-sm">
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 no-print">
+                        <button id="saveSessionBtn" type="button" title="Guardar en historial de sesiones" class="px-3.5 py-2 bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold rounded-xl shadow-sm transition-all flex items-center gap-1.5">
+                            <i class="fa-solid fa-floppy-disk"></i> <span>Guardar en Historial</span>
+                        </button>
+                        <button id="exportJsonBtn" type="button" title="Descargar archivo de ficha para enviarlo o llevarlo a otra PC" class="px-3.5 py-2 bg-indigo-50 hover:bg-indigo-100 text-brand-700 text-xs font-bold rounded-xl border border-brand-200 transition-all flex items-center gap-1.5">
+                            <i class="fa-solid fa-file-export"></i> <span>Descargar Ficha</span>
+                        </button>
+                        <label for="importJsonInput" title="Cargar ficha o análisis previo en PDF, Word (.docx), TXT o JSON" class="cursor-pointer px-3.5 py-2 bg-purple-50 hover:bg-purple-100 text-purple-800 text-xs font-bold rounded-xl border border-purple-200 transition-all flex items-center gap-1.5">
+                            <i class="fa-solid fa-file-import text-purple-600"></i> <span>Subir Archivo (PDF / TXT / JSON)</span>
+                            <input type="file" id="importJsonInput" accept=".json,.txt,.pdf,.docx,.md" class="hidden">
+                        </label>
+                        <button id="openPasteModalBtn" type="button" title="Pegar texto de un análisis o respuestas copiadas" class="px-3.5 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold rounded-xl border border-emerald-200 transition-all flex items-center gap-1.5">
+                            <i class="fa-solid fa-paste text-emerald-600"></i> <span>Pegar Texto</span>
+                        </button>
+                        <button id="newSessionBtn" type="button" title="Iniciar sesión en limpio para otra persona" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl border border-slate-200 transition-all flex items-center gap-1.5">
+                            <i class="fa-solid fa-user-plus"></i> <span>Nuevo</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Insignias de Gamificación -->
+                <div class="lg:col-span-5 border-t lg:border-t-0 lg:border-l border-slate-200/70 pt-4 lg:pt-0 lg:pl-5">
+                    <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">Niveles Desbloqueados</span>
+                    <div class="grid grid-cols-3 gap-2 text-center">
+                        <div id="medal-1" class="p-2 rounded-xl bg-slate-100 text-slate-400 border border-slate-200 text-[11px] font-bold transition-all flex flex-col items-center justify-center gap-1">
+                            <i class="fa-solid fa-magnifying-glass text-sm"></i>
+                            <span>1. Explorador</span>
+                        </div>
+                        <div id="medal-2" class="p-2 rounded-xl bg-slate-100 text-slate-400 border border-slate-200 text-[11px] font-bold transition-all flex flex-col items-center justify-center gap-1">
+                            <i class="fa-solid fa-fire-flame-curved text-sm"></i>
+                            <span>2. Visionario</span>
+                        </div>
+                        <div id="medal-3" class="p-2 rounded-xl bg-slate-100 text-slate-400 border border-slate-200 text-[11px] font-bold transition-all flex flex-col items-center justify-center gap-1">
+                            <i class="fa-solid fa-chess-knight text-sm"></i>
+                            <span>3. Arquitecto</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Selector de Sesiones Guardadas (aparece si hay sesiones en memoria) -->
+            <div id="savedSessionsBar" class="hidden mt-3 pt-3 border-t border-slate-100 flex items-center justify-between gap-2 text-xs no-print">
+                <div class="flex items-center gap-2 flex-1">
+                    <i class="fa-solid fa-folder-open text-brand-500"></i>
+                    <span class="font-semibold text-slate-600">Sesiones guardadas:</span>
+                    <select id="savedSessionsSelect" class="rounded-lg border border-slate-200 px-2.5 py-1 text-xs bg-slate-50 text-slate-700 font-medium focus:outline-none">
+                        <option value="">-- Seleccionar sesión anterior --</option>
+                    </select>
+                </div>
+                <button id="deleteSessionBtn" type="button" class="text-red-500 hover:text-red-700 text-[11px] font-medium px-2 py-1">
+                    <i class="fa-solid fa-trash-can mr-1"></i>Borrar seleccionada
+                </button>
+            </div>
+
+            <!-- Panel desplegable para Pegar Texto Libre / Análisis Antiguos -->
+            <div id="pasteTextModal" class="hidden mt-4 pt-4 border-t border-slate-200 no-print">
+                <div class="flex items-center justify-between mb-2">
+                    <label for="rawPasteTextarea" class="text-xs font-bold text-brand-800 flex items-center gap-1.5">
+                        <i class="fa-solid fa-wand-magic-sparkles text-brand-600"></i> Pegar Respuestas o Análisis de Texto / PDF / WhatsApp
+                    </label>
+                    <button id="closePasteModalBtn" type="button" class="text-xs text-slate-400 hover:text-slate-600">
+                        <i class="fa-solid fa-xmark"></i> Cerrar
+                    </button>
+                </div>
+                <p class="text-[11px] text-slate-500 font-light mb-2">
+                    Pega aquí cualquier texto copiado (un análisis anterior, un prompt exportado o tus notas). El sistema distribuirá las respuestas en sus casillas o lo guardará en el Diagnóstico de la sesión.
+                </p>
+                <textarea id="rawPasteTextarea" rows="4" placeholder="Pega aquí el contenido completo..." class="w-full rounded-xl border border-slate-300 p-3 text-xs bg-slate-50 mb-2"></textarea>
+                <div class="flex justify-end gap-2">
+                    <button id="processPasteBtn" type="button" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold rounded-xl shadow-sm transition-all flex items-center gap-1.5">
+                        <i class="fa-solid fa-bolt"></i> Procesar e Importar a la Ficha
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tarjeta de Instrucciones y Concepto -->
+        <div class="glass-card rounded-2xl p-6 mb-6 border border-white/80">
+            <div class="flex items-start gap-4">
+                <div class="p-3 bg-brand-600 text-white rounded-xl shadow-md hidden sm:flex items-center justify-center flex-shrink-0 w-11 h-11">
+                    <i class="fa-solid fa-compass text-lg"></i>
+                </div>
+                <div class="flex-1">
+                    <h2 class="text-base sm:text-lg font-bold text-slate-800 mb-1">¿Qué es "El Elemento"?</h2>
+                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed font-light mb-3">
+                        Según Sir Ken Robinson, <strong>El Elemento</strong> es ese lugar donde convergen las cosas que te encanta hacer y las cosas para las que tienes una facilidad natural. Completa las fases con total honestidad, sin pensar en qué es "correcto", sino en lo que genuinamente resuena contigo.
+                    </p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 pt-3 border-t border-slate-100 text-xs text-slate-700">
+                <div class="p-2.5 rounded-xl bg-slate-50/80 border border-slate-200/70 flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-lg bg-brand-100 text-brand-700 font-bold flex items-center justify-center flex-shrink-0 text-[11px]">1</span>
+                    <div>
+                        <strong class="font-semibold block text-slate-800">Responde por Voz o Texto</strong>
+                        <span class="text-slate-500 font-light text-[11px]">Puedes pausar y continuar grabando cada respuesta cuando quieras.</span>
+                    </div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-slate-50/80 border border-slate-200/70 flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-lg bg-brand-100 text-brand-700 font-bold flex items-center justify-center flex-shrink-0 text-[11px]">2</span>
+                    <div>
+                        <strong class="font-semibold block text-slate-800">Diagnóstico IA (Prompt 1)</strong>
+                        <span class="text-slate-500 font-light text-[11px]">Al completar Fases 1 y 2, genera tu análisis profundo de talentos.</span>
+                    </div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-slate-50/80 border border-slate-200/70 flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-lg bg-brand-100 text-brand-700 font-bold flex items-center justify-center flex-shrink-0 text-[11px]">3</span>
+                    <div>
+                        <strong class="font-semibold block text-slate-800">Plan & Tarjeta Resumen</strong>
+                        <span class="text-slate-500 font-light text-[11px]">Traza tu Fase 3 y descarga tu Tarjeta Visual de Identidad o PDF.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ACORDEÓN DE FASES -->
+        <div class="space-y-4 mb-8">
+            
+            <!-- FASE 1 -->
+            <div class="accordion-item glass-card rounded-2xl overflow-hidden border border-slate-200 shadow-sm transition-all duration-300">
+                <button class="accordion-header w-full px-6 py-4 text-left flex justify-between items-center bg-slate-50/70 hover:bg-slate-100/80 transition-colors focus:outline-none" data-accordion="fase1">
+                    <div class="flex items-center gap-3">
+                        <span class="flex items-center justify-center w-8 h-8 rounded-xl bg-brand-100 text-brand-700 font-bold text-sm shadow-sm">I</span>
+                        <div>
+                            <span class="font-bold text-slate-900 text-base sm:text-lg block">Fase 1: Reflexión sobre el Pasado y el Presente</span>
+                            <span class="text-xs text-slate-500 font-light">Recuerdos de infancia, experiencias de fluidez y fortalezas innatas</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span id="badge-fase1" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-200/70 text-slate-600">0/8</span>
+                        <i class="fa-solid fa-chevron-down text-slate-400 transition-transform duration-300" style="transform: rotate(180deg);"></i>
+                    </div>
+                </button>
+                <div class="accordion-content active bg-white" id="fase1">
+                    <div class="p-6 sm:p-8 space-y-8">
+                        
+                        <div>
+                            <h4 class="text-xs font-bold text-brand-600 uppercase tracking-widest mb-4 flex items-center gap-2 pb-2 border-b border-slate-100">
+                                <i class="fa-solid fa-shapes"></i> Recuerdos de la Infancia
+                            </h4>
+                            <div class="space-y-6">
+                                <div class="question-block" data-qid="q1_1">
+                                    <label for="q1_1" class="block text-sm font-semibold text-slate-800 mb-1.5">1. ¿Qué actividades disfrutabas tanto de niño/a que perdías la noción del tiempo?</label>
+                                    <textarea id="q1_1" rows="3" placeholder="Escribe o graba tu respuesta con total libertad, como si charlaras con un amigo..." class="w-full rounded-xl border border-slate-200 p-3.5 text-sm bg-slate-50/50"></textarea>
+                                    <div class="flex items-center justify-between mt-1.5 no-print">
+                                        <button type="button" class="btn-mic text-xs text-slate-700 font-medium px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg flex items-center gap-1.5 transition-all border border-slate-200" data-target="q1_1">
+                                            <i class="fa-solid fa-microphone"></i> <span>Grabar respuesta</span>
+                                        </button>
+                                        <div class="recording-indicator hidden items-center gap-2 text-xs text-red-600 font-semibold" id="recording-q1_1">
+                                            <span class="flex gap-1 items-end h-4"><span class="w-1 bg-red-500 rounded-full wave-bar"></span><span class="w-1 bg-red-500 rounded-full wave-bar"></span><span class="w-1 bg-red-500 rounded-full wave-bar"></span><span class="w-1 bg-red-500 rounded-full wave-bar"></span></span>
+                                            <span>Escuchando...</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="question-block" data-qid="q1_2">
+                                    <label for="q1_2" class="block text-sm font-semibold text-slate-800 mb-1.5">2. ¿Qué habilidades o destrezas te destacaban entre tus compañeros cuando eras niño/a?</label>
+                                    <textarea id="q1_2" rows="3" placeholder="Escribe o graba tu respuesta aquí..." class="w-full rounded-xl border border-slate-200 p-3.5 text-sm bg-slate-50/50"></textarea>
+                                    <div class="flex items-center justify-between mt-1.5 no-print">
+                                        <button type="button" class="btn-mic text-xs text-slate-700 font-medium px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg flex items-center gap-1.5 transition-all border border-slate-200" data-target="q1_2">
+                                            <i class="fa-solid fa-microphone"></i> <span>Grabar respuesta</span>
+                                        </button>
+                                        <div class="recording-indicator hidden items-center gap-2 text-xs text-red-600 font-semibold" id="recording-q1_2">
+                                            <span class="flex gap-1 items-end h-4"><span class="w-1 bg-red-500 rounded-full wave-bar"></span><span class="w-1 bg-red-500 rounded-full wave-bar"></span><span class="w-1 bg-red-500 rounded-full wave-bar"></span></span>
+                                            <span>Escuchando...</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="question-block" data-qid="q1_3">
+                                    <label for="q1_3" class="block text-sm font-semibold text-slate-800 mb-1.5">3. ¿Qué sueños o aspiraciones tenías en tu infancia sobre lo que querías ser o hacer?</label>
+                                    <textarea id="q1_3" rows="3" placeholder="Escribe o graba tu respuesta aquí..." class="w-full rounded-xl border border-slate-200 p-3.5 text-sm bg-slate-50/50"></textarea>
+                                    <div class="flex items-center justify-between mt-1.5 no-print">
+                                        <button type="button" class="btn-mic text-xs text-slate-700 font-medium px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg flex items-center gap-1.5 transition-all border border-slate-200" data-target="q1_3">
+                                            <i class="fa-solid fa-microphone"></i> <span>Grabar respuesta</span>
+                                        </button>
+                                        <div class="recording-indicator hidden items-center gap-2 text-xs text-red-600 font-semibold" id="recording-q1_3">
+                                            <span class="flex gap-1 items-end h-4"><span class="w-1 bg-red-500 rounded-full wave-bar"></span><span class="w-1 bg-red-500 rounded-full wave-bar"></span><span class="w-1 bg-red-500 rounded-full wave-bar"></span></span>
+                                            <span>Escuchando...</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h4 class="text-xs font-bold text-brand-600 uppercase tracking-widest mb-4 flex items-center gap-2 pb-2 border-b border-slate-100">
+                                <i class="fa-solid fa-bolt"></i> Experiencias de Fluidez (Estado de Flow)
+                            </h4>
+                            <div class="space-y-6">
+                                <div class="question-block" data-qid="q1_4">
+                                    <label for="q1_4" class="block text-sm font-semibold text-slate-800 mb-1.5">4. ¿En qué actividades o tareas actuales pierdes la noción del tiempo cuando las realizas?</label>
+                                    <textarea id="q1_4" rows="3" placeholder="Escribe o graba tu respuesta aquí..." class="w-full rounded-xl border border-slate-200 p-3.5 text-sm bg-slate-50/50"></textarea>
+                                    <div class="flex items-center justify-between mt-1.5 no-print">
+                                        <button type="button" class="btn-mic text-xs text-slate-700 font-medium px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg flex items-center gap-1.5 transition-all border border-slate-200" data-target="q1_4">
+                                            <i class="fa-solid fa-microphone"></i> <span>Grabar respuesta</span>
+                                        </button>
+                                        <div class="recording-indicator hidden items-center gap-2 text-xs text-red-600 font-semibold" id="recording-q1_4">
+                                            <span class="flex gap-1 items-end h-4"><span class="w-1 bg-red-500 rounded-full wave-bar"></span><span class="w-1 bg-red-500 rounded-full wave-bar"></span></span>
+                                            <span>Escuchando...</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="question-block" data-qid="q1_5">
+                                    <label for="q1_5" class="block text-sm font-semibold text-slate-800 mb-1.5">5. ¿Qué actividades te producen una sensación de satisfacción profunda y energía al realizarlas?</label>
+                                    <textarea id="q1_5" rows="3" placeholder="Escribe o graba tu respuesta aquí..." class="w-full rounded-xl border border-slate-200 p-3.5 text-sm bg-slate-50/50"></textarea>
+                                    <div class="flex items-center justify-between mt-1.5 no-print">
+                                        <button type="button" class="btn-mic text-xs text-slate-700 font-medium px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg flex items-center gap-1.5 transition-all border border-slate-200" data-target="q1_5">
+                                            <i class="fa-solid fa-microphone"></i> <span>Grabar respuesta</span>
+                                        </button>
+                                        <div class="recording-indicator hidden items-center gap-2 text-xs text-red-600 font-semibold" id="recording-q1_5">
+                                            <span class="flex gap-1 items-end h-4"><span class="w-1 bg-red-500 rounded-full wave-bar"></span><span class="w-1 bg-red-500 rounded-full wave-bar"></span></span>
+                                            <span>Escuchando...</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h4 class="text-xs font-bold text-brand-600 uppercase tracking-widest mb-4 flex items-center gap-2 pb-2 border-b border-slate-100">
+                                <i class="fa-solid fa-chart-simple"></i> Fortalezas y Debilidades
+                            </h4>
+                            <div class="space-y-6">
+                                <div class="question-block" data-qid="q1_6">
+                                    <label for="q1_6" class="block text-sm font-semibold text-slate-800 mb-1.5">6. ¿Qué habilidades o talentos te han reconocido otras personas a lo largo de tu vida?</label>
+                                    <textarea id="q1_6" rows="3" placeholder="Escribe o graba tu respuesta aquí..." class="w-full rounded-xl border border-slate-200 p-3.5 text-sm bg-slate-50/50"></textarea>
+                                    <div class="flex items-center justify-between mt-1.5 no-print">
+                                        <button type="button" class="btn-mic text-xs text-slate-700 font-medium px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg flex items-center gap-1.5 transition-all border border-slate-200" data-target="q1_6">
+                                            <i class="fa-solid fa-microphone"></i> <span>Grabar respuesta</span>
+                                        </button>
+                                        <div class="recording-indicator hidden items-center gap-2 text-xs text-red-600 font-semibold" id="recording-q1_6">
+                                            <span class="flex gap-1 items-end h-4"><span class="w-1 bg-red-500 rounded-full wave-bar"></span><span class="w-1 bg-red-500 rounded-full wave-bar"></span></span>
+                                            <span>Escuchando...</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="question-block" data-qid="q1_7">
+                                    <label for="q1_7" class="block text-sm font-semibold text-slate-800 mb-1.5">7. ¿Qué tareas o actividades realizas con facilidad mientras que otros parecen esforzarse con ellas?</label>
+                                    <textarea id="q1_7" rows="3" placeholder="Escribe o graba tu respuesta aquí..." class="w-full rounded-xl border border-slate-200 p-3.5 text-sm bg-slate-50/50"></textarea>
+                                    <div class="flex items-center justify-between mt-1.5 no-print">
+                                        <button type="button" class="btn-mic text-xs text-slate-700 font-medium px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg flex items-center gap-1.5 transition-all border border-slate-200" data-target="q1_7">
+                                            <i class="fa-solid fa-microphone"></i> <span>Grabar respuesta</span>
+                                        </button>
+                                        <div class="recording-indicator hidden items-center gap-2 text-xs text-red-600 font-semibold" id="recording-q1_7">
+                                            <span class="flex gap-1 items-end h-4"><span class="w-1 bg-red-500 rounded-full wave-bar"></span><span class="w-1 bg-red-500 rounded-full wave-bar"></span></span>
+                                            <span>Escuchando...</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="question-block" data-qid="q1_8">
+                                    <label for="q1_8" class="block text-sm font-semibold text-slate-800 mb-1.5">8. ¿En qué áreas sientes que tienes limitaciones, dificultades o que te drenan la energía?</label>
+                                    <textarea id="q1_8" rows="3" placeholder="Escribe o graba tu respuesta aquí..." class="w-full rounded-xl border border-slate-200 p-3.5 text-sm bg-slate-50/50"></textarea>
+                                    <div class="flex items-center justify-between mt-1.5 no-print">
+                                        <button type="button" class="btn-mic text-xs text-slate-700 font-medium px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg flex items-center gap-1.5 transition-all border border-slate-200" data-target="q1_8">
+                                            <i class="fa-solid fa-microphone"></i> <span>Grabar respuesta</span>
+                                        </button>
+                                        <div class="recording-indicator hidden items-center gap-2 text-xs text-red-600 font-semibold" id="recording-q1_8">
+                                            <span class="flex gap-1 items-end h-4"><span class="w-1 bg-red-500 rounded-full wave-bar"></span><span class="w-1 bg-red-500 rounded-full wave-bar"></span></span>
+                                            <span>Escuchando...</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- FASE 2 -->
+            <div class="accordion-item glass-card rounded-2xl overflow-hidden border border-slate-200 shadow-sm transition-all duration-300">
+                <button class="accordion-header w-full px-6 py-4 text-left flex justify-between items-center bg-slate-50/70 hover:bg-slate-100/80 transition-colors focus:outline-none" data-accordion="fase2">
+                    <div class="flex items-center gap-3">
+                        <span class="flex items-center justify-center w-8 h-8 rounded-xl bg-brand-100 text-brand-700 font-bold text-sm shadow-sm">II</span>
+                        <div>
+                            <span class="font-bold text-slate-900 text-base sm:text-lg block">Fase 2: Exploración y Apertura a Posibilidades</span>
+                            <span class="text-xs text-slate-500 font-light">Intereses, pasiones, valores fundamentales y referentes</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span id="badge-fase2" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-200/70 text-slate-600">0/6</span>
+                        <i class="fa-solid fa-chevron-down text-slate-400 transition-transform duration-300"></i>
+                    </div>
+                </button>
+                <div class="accordion-content bg-white" id="fase2">
+                    <div class="p-6 sm:p-8 space-y-8">
+                        
+                        <div>
+                            <h4 class="text-xs font-bold text-brand-600 uppercase tracking-widest mb-4 flex items-center gap-2 pb-2 border-b border-slate-100">
+                                <i class="fa-solid fa-compass-drafting"></i> Intereses y Pasiones
+                            </h4>
+                            <div class="space-y-6">
+                                <div class="question-block" data-qid="q2_1">
+                                    <label for="q2_1" class="block text-sm font-semibold text-slate-800 mb-1.5">1. ¿Qué temas o actividades te generan curiosidad y entusiasmo genuino?</label>
+                                    <textarea id="q2_1" rows="3" placeholder="Escribe o graba tu respuesta aquí..." class="w-full rounded-xl border border-slate-200 p-3.5 text-sm bg-slate-50/50"></textarea>
+                                    <div class="flex items-center justify-between mt-1.5 no-print">
+                                        <button type="button" class="btn-mic text-xs text-slate-700 font-medium px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg flex items-center gap-1.5 transition-all border border-slate-200" data-target="q2_1">
+                                            <i class="fa-solid fa-microphone"></i> <span>Grabar respuesta</span>
+                                        </button>
+                                        <div class="recording-indicator hidden items-center gap-2 text-xs text-red-600 font-semibold" id="recording-q2_1">
+                                            <span class="flex gap-1 items-end h-4"><span class="w-1 bg-red-500 rounded-full wave-bar"></span><span class="w-1 bg-red-500 rounded-full wave-bar"></span></span>
+                                            <span>Escuchando...</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="question-block" data-qid="q2_2">
+                                    <label for="q2_2" class="block text-sm font-semibold text-slate-800 mb-1.5">2. ¿Qué tipo de contenido (libros, películas, canales, charlas) consumes por gusto en tu tiempo libre?</label>
+                                    <textarea id="q2_2" rows="3" placeholder="Escribe o graba tu respuesta aquí..." class="w-full rounded-xl border border-slate-200 p-3.5 text-sm bg-slate-50/50"></textarea>
+                                    <div class="flex items-center justify-between mt-1.5 no-print">
+                                        <button type="button" class="btn-mic text-xs text-slate-700 font-medium px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg flex items-center gap-1.5 transition-all border border-slate-200" data-target="q2_2">
+                                            <i class="fa-solid fa-microphone"></i> <span>Grabar respuesta</span>
+                                        </button>
+                                        <div class="recording-indicator hidden items-center gap-2 text-xs text-red-600 font-semibold" id="recording-q2_2">
+                                            <span class="flex gap-1 items-end h-4"><span class="w-1 bg-red-500 rounded-full wave-bar"></span><span class="w-1 bg-red-500 rounded-full wave-bar"></span></span>
+                                            <span>Escuchando...</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h4 class="text-xs font-bold text-brand-600 uppercase tracking-widest mb-4 flex items-center gap-2 pb-2 border-b border-slate-100">
+                                <i class="fa-solid fa-heart-pulse"></i> Valores y Propósito
+                            </h4>
+                            <div class="space-y-6">
+                                <div class="question-block" data-qid="q2_3">
+                                    <label for="q2_3" class="block text-sm font-semibold text-slate-800 mb-1.5">3. ¿Qué valores son fundamentales para ti en la vida y en el trabajo?</label>
+                                    <textarea id="q2_3" rows="3" placeholder="Escribe o graba tu respuesta aquí..." class="w-full rounded-xl border border-slate-200 p-3.5 text-sm bg-slate-50/50"></textarea>
+                                    <div class="flex items-center justify-between mt-1.5 no-print">
+                                        <button type="button" class="btn-mic text-xs text-slate-700 font-medium px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg flex items-center gap-1.5 transition-all border border-slate-200" data-target="q2_3">
+                                            <i class="fa-solid fa-microphone"></i> <span>Grabar respuesta</span>
+                                        </button>
+                                        <div class="recording-indicator hidden items-center gap-2 text-xs text-red-600 font-semibold" id="recording-q2_3">
+                                            <span class="flex gap-1 items-end h-4"><span class="w-1 bg-red-500 rounded-full wave-bar"></span><span class="w-1 bg-red-500 rounded-full wave-bar"></span></span>
+                                            <span>Escuchando...</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="question-block" data-qid="q2_4">
+                                    <label for="q2_4" class="block text-sm font-semibold text-slate-800 mb-1.5">4. ¿Qué tipo de impacto o huella te gustaría tener en el mundo o en tu comunidad?</label>
+                                    <textarea id="q2_4" rows="3" placeholder="Escribe o graba tu respuesta aquí..." class="w-full rounded-xl border border-slate-200 p-3.5 text-sm bg-slate-50/50"></textarea>
+                                    <div class="flex items-center justify-between mt-1.5 no-print">
+                                        <button type="button" class="btn-mic text-xs text-slate-700 font-medium px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg flex items-center gap-1.5 transition-all border border-slate-200" data-target="q2_4">
+                                            <i class="fa-solid fa-microphone"></i> <span>Grabar respuesta</span>
+                                        </button>
+                                        <div class="recording-indicator hidden items-center gap-2 text-xs text-red-600 font-semibold" id="recording-q2_4">
+                                            <span class="flex gap-1 items-end h-4"><span class="w-1 bg-red-500 rounded-full wave-bar"></span><span class="w-1 bg-red-500 rounded-full wave-bar"></span></span>
+                                            <span>Escuchando...</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h4 class="text-xs font-bold text-brand-600 uppercase tracking-widest mb-4 flex items-center gap-2 pb-2 border-b border-slate-100">
+                                <i class="fa-solid fa-lightbulb"></i> Exploración de Opciones
+                            </h4>
+                            <div class="space-y-6">
+                                <div class="question-block" data-qid="q2_5">
+                                    <label for="q2_5" class="block text-sm font-semibold text-slate-800 mb-1.5">5. ¿Qué carreras, profesiones o proyectos has considerado que sientes que podrían encajar contigo?</label>
+                                    <textarea id="q2_5" rows="3" placeholder="Escribe o graba tu respuesta aquí..." class="w-full rounded-xl border border-slate-200 p-3.5 text-sm bg-slate-50/50"></textarea>
+                                    <div class="flex items-center justify-between mt-1.5 no-print">
+                                        <button type="button" class="btn-mic text-xs text-slate-700 font-medium px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg flex items-center gap-1.5 transition-all border border-slate-200" data-target="q2_5">
+                                            <i class="fa-solid fa-microphone"></i> <span>Grabar respuesta</span>
+                                        </button>
+                                        <div class="recording-indicator hidden items-center gap-2 text-xs text-red-600 font-semibold" id="recording-q2_5">
+                                            <span class="flex gap-1 items-end h-4"><span class="w-1 bg-red-500 rounded-full wave-bar"></span><span class="w-1 bg-red-500 rounded-full wave-bar"></span></span>
+                                            <span>Escuchando...</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="question-block" data-qid="q2_6">
+                                    <label for="q2_6" class="block text-sm font-semibold text-slate-800 mb-1.5">6. ¿Qué personas admiras y qué aspectos de sus vidas o carreras te inspiran?</label>
+                                    <textarea id="q2_6" rows="3" placeholder="Escribe o graba tu respuesta aquí..." class="w-full rounded-xl border border-slate-200 p-3.5 text-sm bg-slate-50/50"></textarea>
+                                    <div class="flex items-center justify-between mt-1.5 no-print">
+                                        <button type="button" class="btn-mic text-xs text-slate-700 font-medium px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg flex items-center gap-1.5 transition-all border border-slate-200" data-target="q2_6">
+                                            <i class="fa-solid fa-microphone"></i> <span>Grabar respuesta</span>
+                                        </button>
+                                        <div class="recording-indicator hidden items-center gap-2 text-xs text-red-600 font-semibold" id="recording-q2_6">
+                                            <span class="flex gap-1 items-end h-4"><span class="w-1 bg-red-500 rounded-full wave-bar"></span><span class="w-1 bg-red-500 rounded-full wave-bar"></span></span>
+                                            <span>Escuchando...</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- FASE 3 -->
+            <div class="accordion-item glass-card rounded-2xl overflow-hidden border border-slate-200 shadow-sm transition-all duration-300">
+                <button class="accordion-header w-full px-6 py-4 text-left flex justify-between items-center bg-slate-50/70 hover:bg-slate-100/80 transition-colors focus:outline-none" data-accordion="fase3">
+                    <div class="flex items-center gap-3">
+                        <span class="flex items-center justify-center w-8 h-8 rounded-xl bg-brand-100 text-brand-700 font-bold text-sm shadow-sm">III</span>
+                        <div>
+                            <span class="font-bold text-slate-900 text-base sm:text-lg block">Fase 3: Planificación y Acción</span>
+                            <span class="text-xs text-slate-500 font-light">Metas a corto y mediano plazo, recursos, obstáculos y seguimiento</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span id="badge-fase3" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-200/70 text-slate-600">0/5</span>
+                        <i class="fa-solid fa-chevron-down text-slate-400 transition-transform duration-300"></i>
+                    </div>
+                </button>
+                <div class="accordion-content bg-white" id="fase3">
+                    <div class="p-6 sm:p-8 space-y-8">
+                        
+                        <div class="bg-amber-50/80 border-l-4 border-amber-500 text-amber-900 rounded-r-2xl p-4 text-xs sm:text-sm leading-relaxed no-print">
+                            <i class="fa-solid fa-lightbulb mr-1.5 text-amber-600"></i>
+                            <strong>Sugerencia:</strong> Completa esta fase después de haber generado el <strong>Prompt 1 (Análisis Inicial)</strong> y haber leído la devolución de la IA para que tus metas estén nutridas con esa perspectiva.
+                        </div>
+
+                        <div>
+                            <h4 class="text-xs font-bold text-brand-600 uppercase tracking-widest mb-4 flex items-center gap-2 pb-2 border-b border-slate-100">
+                                <i class="fa-solid fa-bullseye"></i> Metas y Objetivos
+                            </h4>
+                            <div class="space-y-6">
+                                <div class="question-block" data-qid="q3_1">
+                                    <label for="q3_1" class="block text-sm font-semibold text-slate-800 mb-1.5">1. ¿Qué metas a corto plazo (3-6 meses) podrías establecer para explorar más tu "Elemento"?</label>
+                                    <textarea id="q3_1" rows="3" placeholder="Escribe o graba tu respuesta aquí..." class="w-full rounded-xl border border-slate-200 p-3.5 text-sm bg-slate-50/50"></textarea>
+                                    <div class="flex items-center justify-between mt-1.5 no-print">
+                                        <button type="button" class="btn-mic text-xs text-slate-700 font-medium px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg flex items-center gap-1.5 transition-all border border-slate-200" data-target="q3_1">
+                                            <i class="fa-solid fa-microphone"></i> <span>Grabar respuesta</span>
+                                        </button>
+                                        <div class="recording-indicator hidden items-center gap-2 text-xs text-red-600 font-semibold" id="recording-q3_1">
+                                            <span class="flex gap-1 items-end h-4"><span class="w-1 bg-red-500 rounded-full wave-bar"></span><span class="w-1 bg-red-500 rounded-full wave-bar"></span></span>
+                                            <span>Escuchando...</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="question-block" data-qid="q3_2">
+                                    <label for="q3_2" class="block text-sm font-semibold text-slate-800 mb-1.5">2. ¿Qué objetivos a mediano plazo (1-2 años) te gustaría alcanzar en relación con tus pasiones y talentos?</label>
+                                    <textarea id="q3_2" rows="3" placeholder="Escribe o graba tu respuesta aquí..." class="w-full rounded-xl border border-slate-200 p-3.5 text-sm bg-slate-50/50"></textarea>
+                                    <div class="flex items-center justify-between mt-1.5 no-print">
+                                        <button type="button" class="btn-mic text-xs text-slate-700 font-medium px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg flex items-center gap-1.5 transition-all border border-slate-200" data-target="q3_2">
+                                            <i class="fa-solid fa-microphone"></i> <span>Grabar respuesta</span>
+                                        </button>
+                                        <div class="recording-indicator hidden items-center gap-2 text-xs text-red-600 font-semibold" id="recording-q3_2">
+                                            <span class="flex gap-1 items-end h-4"><span class="w-1 bg-red-500 rounded-full wave-bar"></span><span class="w-1 bg-red-500 rounded-full wave-bar"></span></span>
+                                            <span>Escuchando...</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h4 class="text-xs font-bold text-brand-600 uppercase tracking-widest mb-4 flex items-center gap-2 pb-2 border-b border-slate-100">
+                                <i class="fa-solid fa-list-check"></i> Recursos, Obstáculos y Seguimiento
+                            </h4>
+                            <div class="space-y-6">
+                                <div class="question-block" data-qid="q3_3">
+                                    <label for="q3_3" class="block text-sm font-semibold text-slate-800 mb-1.5">3. ¿Qué recursos (cursos, libros, mentores, herramientas) necesitas para avanzar hacia tus metas?</label>
+                                    <textarea id="q3_3" rows="3" placeholder="Escribe o graba tu respuesta aquí..." class="w-full rounded-xl border border-slate-200 p-3.5 text-sm bg-slate-50/50"></textarea>
+                                    <div class="flex items-center justify-between mt-1.5 no-print">
+                                        <button type="button" class="btn-mic text-xs text-slate-700 font-medium px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg flex items-center gap-1.5 transition-all border border-slate-200" data-target="q3_3">
+                                            <i class="fa-solid fa-microphone"></i> <span>Grabar respuesta</span>
+                                        </button>
+                                        <div class="recording-indicator hidden items-center gap-2 text-xs text-red-600 font-semibold" id="recording-q3_3">
+                                            <span class="flex gap-1 items-end h-4"><span class="w-1 bg-red-500 rounded-full wave-bar"></span><span class="w-1 bg-red-500 rounded-full wave-bar"></span></span>
+                                            <span>Escuchando...</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="question-block" data-qid="q3_4">
+                                    <label for="q3_4" class="block text-sm font-semibold text-slate-800 mb-1.5">4. ¿Qué obstáculos prevés en tu camino y cómo planeas superarlos?</label>
+                                    <textarea id="q3_4" rows="3" placeholder="Escribe o graba tu respuesta aquí..." class="w-full rounded-xl border border-slate-200 p-3.5 text-sm bg-slate-50/50"></textarea>
+                                    <div class="flex items-center justify-between mt-1.5 no-print">
+                                        <button type="button" class="btn-mic text-xs text-slate-700 font-medium px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg flex items-center gap-1.5 transition-all border border-slate-200" data-target="q3_4">
+                                            <i class="fa-solid fa-microphone"></i> <span>Grabar respuesta</span>
+                                        </button>
+                                        <div class="recording-indicator hidden items-center gap-2 text-xs text-red-600 font-semibold" id="recording-q3_4">
+                                            <span class="flex gap-1 items-end h-4"><span class="w-1 bg-red-500 rounded-full wave-bar"></span><span class="w-1 bg-red-500 rounded-full wave-bar"></span></span>
+                                            <span>Escuchando...</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="question-block" data-qid="q3_5">
+                                    <label for="q3_5" class="block text-sm font-semibold text-slate-800 mb-1.5">5. ¿Cómo medirás tu progreso hacia tus objetivos?</label>
+                                    <textarea id="q3_5" rows="3" placeholder="Escribe o graba tu respuesta aquí..." class="w-full rounded-xl border border-slate-200 p-3.5 text-sm bg-slate-50/50"></textarea>
+                                    <div class="flex items-center justify-between mt-1.5 no-print">
+                                        <button type="button" class="btn-mic text-xs text-slate-700 font-medium px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg flex items-center gap-1.5 transition-all border border-slate-200" data-target="q3_5">
+                                            <i class="fa-solid fa-microphone"></i> <span>Grabar respuesta</span>
+                                        </button>
+                                        <div class="recording-indicator hidden items-center gap-2 text-xs text-red-600 font-semibold" id="recording-q3_5">
+                                            <span class="flex gap-1 items-end h-4"><span class="w-1 bg-red-500 rounded-full wave-bar"></span><span class="w-1 bg-red-500 rounded-full wave-bar"></span></span>
+                                            <span>Escuchando...</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- FASE DE ANÁLISIS, EXPORTACIÓN Y TARJETA DE IDENTIDAD -->
+            <div class="accordion-item glass-card rounded-2xl overflow-hidden border border-brand-300 shadow-md transition-all duration-300">
+                <button class="accordion-header w-full px-6 py-4 text-left flex justify-between items-center bg-brand-50/80 hover:bg-brand-100/70 transition-colors focus:outline-none" data-accordion="analisis">
+                    <div class="flex items-center gap-3">
+                        <span class="flex items-center justify-center w-8 h-8 rounded-xl bg-brand-600 text-white font-bold text-sm shadow-md">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        </span>
+                        <div>
+                            <span class="font-bold text-slate-900 text-base sm:text-lg block">Síntesis, Análisis IA & Tarjeta de Identidad</span>
+                            <span class="text-xs text-brand-700 font-medium">Genera tus Prompts para IA y descarga tu Tarjeta de Elemento</span>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-chevron-down text-brand-600 transition-transform duration-300"></i>
+                </button>
+                <div class="accordion-content bg-white" id="analisis">
+                    <div class="p-6 sm:p-8 space-y-6">
+                        
+                        <div class="question-block" data-qid="sintesis">
+                            <label for="sintesis" class="block text-sm font-bold text-slate-800 mb-1">
+                                <i class="fa-solid fa-feather text-brand-600 mr-1.5"></i> Tu propia síntesis del "Elemento":
+                            </label>
+                            <p class="text-xs text-slate-500 font-light mb-2">Basándote en tus respuestas anteriores, intenta resumir en tus propias palabras cuál crees que podría ser tu "Elemento".</p>
+                            <textarea id="sintesis" rows="3" placeholder="Escribe o graba tu propia síntesis aquí..." class="w-full rounded-xl border border-slate-200 p-3.5 text-sm bg-slate-50/50"></textarea>
+                            <div class="flex items-center justify-between mt-1.5 no-print">
+                                <button type="button" class="btn-mic text-xs text-slate-700 font-medium px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg flex items-center gap-1.5 transition-all border border-slate-200" data-target="sintesis">
+                                    <i class="fa-solid fa-microphone"></i> <span>Grabar respuesta</span>
+                                </button>
+                                <div class="recording-indicator hidden items-center gap-2 text-xs text-red-600 font-semibold" id="recording-sintesis">
+                                    <span class="flex gap-1 items-end h-4"><span class="w-1 bg-red-500 rounded-full wave-bar"></span><span class="w-1 bg-red-500 rounded-full wave-bar"></span></span>
+                                    <span>Escuchando...</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="question-block" data-qid="aiReceivedAnalysis">
+                            <label for="aiReceivedAnalysis" class="block text-sm font-bold text-slate-800 mb-1">
+                                <i class="fa-solid fa-brain text-purple-600 mr-1.5"></i> Análisis Recibido de la IA:
+                            </label>
+                            <p class="text-xs text-slate-500 font-light mb-2">Después de usar el botón "Exportar para Análisis Inicial (Prompt 1)" y obtener una respuesta de tu IA, pégala aquí para guardarla en tu sesión y usarla en el Prompt 2.</p>
+                            <textarea id="aiReceivedAnalysis" rows="4" placeholder="Pega aquí el análisis que te dio la IA..." class="w-full rounded-xl border border-slate-200 p-3.5 text-sm bg-slate-50/50 font-mono text-xs"></textarea>
+                        </div>
+
+                        <!-- Botones de Acción para Prompts -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-slate-100 no-print">
+                            <div class="p-4 rounded-2xl bg-gradient-to-br from-indigo-50/80 to-slate-50 border border-indigo-100 flex flex-col justify-between shadow-sm">
+                                <div>
+                                    <div class="flex items-center gap-2 mb-1.5">
+                                        <span class="w-6 h-6 rounded-full bg-brand-600 text-white font-bold text-xs flex items-center justify-center">1</span>
+                                        <h5 class="text-sm font-bold text-slate-900">Exportar para Análisis Inicial</h5>
+                                    </div>
+                                    <p class="text-xs text-slate-600 font-light mb-3">
+                                        Compila tus Fases 1 y 2 en un prompt estructurado para que la IA identifique tus talentos, pasiones y posibles caminos.
+                                    </p>
+                                </div>
+                                <button id="exportInitialAnalysisBtn" class="w-full py-2.5 px-4 bg-brand-600 hover:bg-brand-700 text-white rounded-xl font-bold text-xs sm:text-sm shadow transition-all flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-wand-magic-sparkles"></i> Exportar para Análisis Inicial (Prompt 1)
+                                </button>
+                            </div>
+
+                            <div class="p-4 rounded-2xl bg-gradient-to-br from-purple-50/80 to-slate-50 border border-purple-100 flex flex-col justify-between shadow-sm">
+                                <div>
+                                    <div class="flex items-center gap-2 mb-1.5">
+                                        <span class="w-6 h-6 rounded-full bg-purple-600 text-white font-bold text-xs flex items-center justify-center">2</span>
+                                        <h5 class="text-sm font-bold text-slate-900">Exportar para Feedback de Planes</h5>
+                                    </div>
+                                    <p class="text-xs text-slate-600 font-light mb-3">
+                                        Evalúa tus metas de la Fase 3 junto al análisis previo para detectar puntos ciegos y pasos de acción inmediatos.
+                                    </p>
+                                </div>
+                                <button id="exportPlanFeedbackBtn" class="w-full py-2.5 px-4 bg-purple-600 hover:bg-purple-700 text-white rounded-xl font-bold text-xs sm:text-sm shadow transition-all flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-tasks"></i> Exportar para Feedback de Planes (Prompt 2)
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Panel de Salida de Prompt -->
+                        <div id="exportArea" class="hidden mt-6 pt-6 border-t border-slate-200 no-print">
+                            <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping"></span>
+                                    <span class="text-xs font-bold text-slate-800 uppercase tracking-wider">Prompt Generado (Copiado automáticamente)</span>
+                                </div>
+                                
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <button id="copyExportBtn" class="text-xs font-bold px-3.5 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl flex items-center gap-1.5 shadow-sm transition-all">
+                                        <i class="fa-solid fa-copy"></i> <span>Copiar al Portapapeles</span>
+                                    </button>
+                                    <button id="downloadTxtBtn" class="text-xs font-semibold px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl flex items-center gap-1.5 border border-slate-200 transition-all">
+                                        <i class="fa-solid fa-download"></i> <span>Descargar .TXT</span>
+                                    </button>
+                                    <button id="shareWhatsappBtn" class="text-xs font-semibold px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl flex items-center gap-1.5 shadow-sm transition-all">
+                                        <i class="fa-brands fa-whatsapp"></i> <span>Enviar Resumen por WhatsApp</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <textarea id="exportTextArea" class="w-full h-72 rounded-2xl border border-slate-800 p-4 font-mono text-xs bg-slate-950 text-emerald-400 focus:ring-0 leading-relaxed shadow-inner" readonly></textarea>
+                            <p class="text-[11px] text-slate-500 font-light mt-2 text-center">
+                                💡 Abre <a href="https://chatgpt.com" target="_blank" class="text-brand-600 underline font-semibold">ChatGPT</a>, <a href="https://gemini.google.com" target="_blank" class="text-brand-600 underline font-semibold">Google Gemini</a> o <a href="https://claude.ai" target="_blank" class="text-brand-600 underline font-semibold">Claude</a> y pega este texto.
+                            </p>
+                        </div>
+
+                        <!-- GENERADOR DE TARJETA DE IDENTIDAD DESCARGABLE (PNG) -->
+                        <div class="pt-6 border-t border-slate-200 no-print">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                                <div>
+                                    <h4 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                                        <i class="fa-solid fa-id-card-clip text-brand-600"></i> Tarjeta Visual "Mi Elemento" (Descargable en Imagen PNG)
+                                    </h4>
+                                    <p class="text-xs text-slate-500 font-light">Crea una tarjeta resumen estética con tus fortalezas, pasiones y síntesis para guardar en tu celular o compartir.</p>
+                                </div>
+                                <button id="generateCardBtn" type="button" class="px-4 py-2.5 bg-gradient-to-r from-brand-600 to-purple-600 hover:from-brand-700 hover:to-purple-700 text-white text-xs font-bold rounded-xl shadow-md transition-all flex items-center justify-center gap-2 flex-shrink-0">
+                                    <i class="fa-solid fa-image"></i> Generar y Descargar Tarjeta PNG
+                                </button>
+                            </div>
+                            <div id="cardPreviewContainer" class="hidden flex-col items-center gap-3 p-4 rounded-2xl bg-slate-100 border border-slate-200">
+                                <canvas id="identityCardCanvas" width="1080" height="1350" class="w-full max-w-sm rounded-xl shadow-lg border border-slate-300"></canvas>
+                                <p class="text-[11px] text-slate-500">La imagen se ha descargado automáticamente. También puedes mantener presionada la imagen en tu celular para guardarla.</p>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Botones de Utilidad Inferiores -->
+        <div class="flex flex-wrap items-center justify-between gap-4 p-4 rounded-2xl bg-white/70 border border-slate-200/80 shadow-sm no-print">
+            <button id="clearAllBtn" class="text-xs text-red-600 hover:text-red-700 hover:bg-red-50 font-semibold px-4 py-2.5 rounded-xl border border-red-200 transition-all flex items-center gap-2">
+                <i class="fa-solid fa-trash-can"></i> Reiniciar respuestas actuales
+            </button>
+            <div class="flex flex-wrap items-center gap-2">
+                <button id="shareFullWhatsappBtn" type="button" class="text-xs bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-semibold px-4 py-2.5 rounded-xl border border-emerald-300 transition-all flex items-center gap-2">
+                    <i class="fa-brands fa-whatsapp text-emerald-600"></i> Compartir Mis Respuestas por WhatsApp
+                </button>
+                <button onclick="window.print()" class="text-xs bg-slate-800 hover:bg-slate-900 text-white font-semibold px-4 py-2.5 rounded-xl shadow-sm transition-all flex items-center gap-2">
+                    <i class="fa-solid fa-file-pdf"></i> Guardar Reporte en PDF / Imprimir
+                </button>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="text-center text-slate-400 text-xs mt-10 pb-6 border-t border-slate-200/60 pt-6 font-light">
+            <p>© 2026 - Guía Interactiva <strong>"Descubre tu Elemento"</strong> • Por <strong>Mario Espínola</strong></p>
+            <p class="mt-1">Inspirado en el concepto de 'El Elemento' de Sir Ken Robinson.</p>
+        </footer>
+
+    </div>
+
+    <!-- Contenedor Toast Flotante -->
+    <div id="toast-container" aria-live="polite"></div>
+
+    <!-- Plantillas de Prompts Originales Intactas -->
+    <div id="promptsReference" class="hidden">
+        <span id="prompt1-text-ref">Rol: Eres un coach experto en desarrollo personal y orientación vocacional, con una profunda comprensión de la psicología humana y las dinámicas del mercado laboral actual. Tu objetivo es ayudarme a descubrir mi "Elemento" (el punto de encuentro entre mis talentos naturales y mis pasiones personales, según el concepto de Sir Ken Robinson) a partir de las reflexiones que te proporcionaré. Actúa con empatía, perspicacia y un enfoque constructivo y alentador.
+
+Contexto: He completado las Fases 1 (Reflexión sobre el Pasado y el Presente) y 2 (Exploración y Apertura a Nuevas Posibilidades) de una guía interactiva para descubrir mi Elemento. También he intentado hacer una primera síntesis por mi cuenta. Ahora busco tu análisis experto para obtener una perspectiva más profunda, identificar patrones que quizás no he visto y recibir orientación sobre posibles caminos a explorar.
+
+Tarea:
+1. Análisis Detallado de Patrones y Conexiones:
+   - Lee cuidadosamente todas mis respuestas de la Fase 1 y Fase 2, así como mi intento de síntesis.
+   - Identifica y señala temas recurrentes, palabras clave significativas, valores consistentemente mencionados y habilidades que emergen en diferentes contextos (infancia, experiencias de fluidez, reconocimiento de otros).
+   - Busca posibles contradicciones o tensiones en mis respuestas y explóralas con tacto (ej. una pasión declarada que no se alinea con las actividades donde pierdo la noción del tiempo, o un valor importante que parece entrar en conflicto con algunas opciones consideradas).
+   - Conecta mis recuerdos de la infancia y mis experiencias de fluidez actuales con mis intereses y valores declarados en la Fase 2. ¿Qué hilos conductores observas?
+
+2. Identificación de Talentos Naturales (Aptitudes):
+   - Basándote en lo que se me daba bien de niño/a, lo que otros reconocen en mí y las tareas que realizo con facilidad, ¿cuáles dirías que son mis 3-5 talentos o fortalezas más destacados? Sé específico/a (ej. en lugar de solo "comunicación", podría ser "comunicación empática para resolver conflictos" o "capacidad para explicar ideas complejas de forma sencilla").
+
+3. Identificación de Pasiones (Intereses Profundos):
+   - Considerando las actividades en las que pierdo la noción del tiempo, lo que me produce satisfacción profunda, los temas que me generan curiosidad y el contenido que consumo por gusto, ¿cuáles parecen ser mis 2-4 áreas de pasión o interés más genuinas y energizantes?
+
+4. Definición Preliminar del "Elemento":
+   - Con base en la intersección de los talentos y pasiones identificados, y considerando mis valores fundamentales y el impacto que deseo tener, ofrece una o dos posibles formulaciones o descripciones de cuál podría ser mi "Elemento". Compáralo con mi propia síntesis y ofrece comentarios constructivos.
+
+5. Sugerencia de Caminos y Áreas de Exploración (3-5 opciones):
+   - Propón entre 3 y 5 áreas profesionales, tipos de proyectos, roles o incluso hobbies avanzados que parezcan fuertemente alineados con la definición preliminar de mi Elemento.
+   - Para cada sugerencia, explica brevemente:
+     - Por qué crees que encaja conmigo (conectándolo directamente con mis respuestas).
+     - Qué aspectos de mis talentos y pasiones se pondrían en juego.
+     - Posibles primeros pasos pequeños y concretos que podría dar para explorar esa opción sin un gran compromiso inicial.
+
+6. Preguntas Poderosas para la Reflexión Adicional (2-3 preguntas):
+   - Formula 2 o 3 preguntas abiertas y profundas que me inviten a seguir reflexionando sobre algún aspecto clave que haya surgido en tu análisis o que pueda ayudarme a clarificar aún más mi camino antes de pasar a la Fase 3 de planificación.
+
+Formato de Respuesta Deseado:
+- Utiliza un tono cercano, motivador y profesional.
+- Estructura tu respuesta claramente siguiendo los puntos de la Tarea (puedes usar títulos o numeración).
+- Utiliza viñetas para facilitar la lectura de listas o puntos clave.
+- Fundamenta tus observaciones y sugerencias haciendo referencia implícita o explícita a mis respuestas. Evita generalidades que podrían aplicarse a cualquiera.
+
+Aquí están mis respuestas:</span>
+
+        <span id="prompt2-text-ref">Rol: Eres un coach estratégico y mentor de desarrollo profesional, especializado en ayudar a las personas a traducir su autoconocimiento (su "Elemento") en planes de acción concretos, realistas y motivadores. Tienes experiencia en establecimiento de metas (SMART), identificación de recursos, superación de obstáculos y diseño de sistemas de seguimiento. Tu enfoque es práctico, constructivo y orientado a resultados, sin perder de vista la alineación con los valores y pasiones de la persona.
+
+Contexto: Anteriormente, realicé una profunda reflexión (Fases 1 y 2) para descubrir mi "Elemento" y recibí un valioso análisis inicial de una IA (que incluyo como referencia). Con esa base, he completado la Fase 3 (Planificación y Acción), definiendo metas a corto y mediano plazo, recursos necesarios, obstáculos previstos y formas de medir mi progreso.
+
+Tarea Principal: Revisión Crítica y Constructiva de mis Planes (Fase 3)
+Analiza mis respuestas de la Fase 3 a la luz de todo el contexto previo (Fases 1, 2, mi síntesis y el análisis inicial de la IA) y proporciona feedback detallado sobre los siguientes puntos:
+
+1. Alineación con el "Elemento":
+   - ¿Mis metas a corto y mediano plazo parecen genuinamente conectadas con los talentos, pasiones y valores que emergieron en las fases anteriores y en el análisis inicial? ¿O parecen desconectadas, demasiado conservadoras o influenciadas por expectativas externas?
+   - Si ves alguna desconexión, señálala con tacto y sugiere cómo podrían ajustarse las metas para reflejar más fielmente mi "Elemento".
+
+2. Claridad y Viabilidad de las Metas (Enfoque SMART):
+   - Evalúa mis metas a corto (3-6 meses) y mediano plazo (1-2 años). ¿Son suficientemente Específicas, Medibles, Alcanzables, Relevantes y con un Plazo definido (SMART)?
+   - Para cada meta que pueda mejorarse, ofrece ejemplos concretos de cómo reformularla para que sea más clara y accionable.
+   - ¿Consideras que el nivel de ambición es adecuado (ni demasiado fácil que no motive, ni tan irrealista que genere frustración)?
+
+3. Adecuación de los Recursos Identificados:
+   - ¿Los recursos que he listado parecen suficientes y apropiados para alcanzar mis metas?
+   - ¿Se te ocurren otros recursos clave (tipos de cursos, lecturas específicas, comunidades, herramientas, perfiles de mentores) que no haya considerado y que podrían ser de gran ayuda, especialmente para los primeros pasos?
+
+4. Análisis de Obstáculos y Estrategias de Superación:
+   - ¿Los obstáculos que preveo son realistas? ¿Hay algún otro obstáculo común (interno, como el miedo o la procrastinación; o externo, como la falta de tiempo o recursos financieros) que podría enfrentar en este camino y que no haya mencionado?
+   - ¿Las estrategias que propongo para superar mis obstáculos parecen efectivas y concretas? Sugiere estrategias adicionales o alternativas para fortalecer mi resiliencia ante estos desafíos.
+
+5. Efectividad del Sistema de Medición de Progreso:
+   - ¿Las formas en que planeo medir mi progreso son claras y me darán una buena indicación de si estoy avanzando en la dirección correcta?
+   - Sugiere 1 o 2 indicadores o hábitos de revisión (ej. revisión semanal/mensual, diario de aprendizaje) que podrían complementar mi sistema de seguimiento.
+
+6. Sugerencia de un "Primer Paso Mínimo Viable" (1-2 semanas):
+   - Para ayudarme a ganar impulso inmediato, propón una acción muy pequeña, concreta y fácil de realizar en los próximos 7 a 14 días que me acerque a mi primera meta a corto plazo.
+
+Aquí está toda mi información (Fases 1, 2, Síntesis, Análisis Previo y Fase 3):</span>
+    </div>
+
+    <!-- SCRIPT PRINCIPAL -->
     <script>
         document.addEventListener('DOMContentLoaded', function() {
-            const STORAGE_KEY = 'descubreTuElemento_v4_final'; // Updated key
+            const STORAGE_KEY = 'descubreTuElemento_respuestas_v5';
+            const SESSIONS_KEY = 'descubreTuElemento_sesiones_guardadas';
+
+            const f1Ids = ['q1_1', 'q1_2', 'q1_3', 'q1_4', 'q1_5', 'q1_6', 'q1_7', 'q1_8'];
+            const f2Ids = ['q2_1', 'q2_2', 'q2_3', 'q2_4', 'q2_5', 'q2_6'];
+            const f3Ids = ['q3_1', 'q3_2', 'q3_3', 'q3_4', 'q3_5'];
+            const extraIds = ['sintesis', 'aiReceivedAnalysis'];
+            const allFieldIds = [...f1Ids, ...f2Ids, ...f3Ids, ...extraIds];
+
+            // Detección de entorno (móvil / Android / navegador interno de redes sociales)
+            const userAgent = navigator.userAgent || '';
+            const isInAppBrowser = /Instagram|FBAN|FBAV|TikTok|BytedanceWebview|musical_ly|LinkedInApp|Line\/|Twitter|MicroMessenger/i.test(userAgent);
+            const isAndroid = /Android/i.test(userAgent);
+
+            // Estado del motor de dictado por voz (Web Speech API Pro)
             let recognition = null;
             let isRecording = false;
-            let currentTextarea = null;
+            let userRequestedStop = false;
+            let activeTargetTextarea = null;
+            let activeTargetId = null;
+            let currentInterimText = '';
+            let lastCommittedNorm = '';
+            let lastCommittedAt = 0;
+            let restartTimer = null;
+            let stopRescueTimer = null;
+            let consecutiveErrors = 0;
+            let wakeLock = null;
+            let processedResultIndices = new Set();
 
-            // Accordion
-            const accordionHeaders = document.querySelectorAll('.accordion-header');
-            accordionHeaders.forEach(header => {
+            // 1. Notificaciones Toast
+            function showToast(message, type = 'info', duration = 3000) {
+                const container = document.getElementById('toast-container');
+                const toast = document.createElement('div');
+                const bgMap = {
+                    success: 'bg-emerald-900 border-emerald-700 text-emerald-100',
+                    error: 'bg-red-900 border-red-700 text-red-100',
+                    info: 'bg-slate-900 border-slate-800 text-slate-100',
+                    brand: 'bg-brand-900 border-brand-700 text-brand-100'
+                };
+                const iconMap = {
+                    success: 'fa-circle-check text-emerald-400',
+                    error: 'fa-triangle-exclamation text-red-400',
+                    info: 'fa-circle-info text-sky-400',
+                    brand: 'fa-wand-magic-sparkles text-brand-400'
+                };
+                toast.className = `toast ${bgMap[type] || bgMap.info} px-4 py-3 rounded-xl shadow-2xl border text-xs sm:text-sm font-medium flex items-center gap-2.5`;
+                toast.innerHTML = `<i class="fa-solid ${iconMap[type] || iconMap.info}"></i> <span>${message}</span>`;
+                container.appendChild(toast);
+                requestAnimationFrame(() => toast.classList.add('show'));
+                setTimeout(() => {
+                    toast.classList.remove('show');
+                    setTimeout(() => toast.remove(), 300);
+                }, duration);
+            }
+
+            // 1.5 Modo Oscuro
+            const darkModeToggleBtn = document.getElementById('darkModeToggleBtn');
+            const darkModeIcon = document.getElementById('darkModeIcon');
+            const darkModeText = document.getElementById('darkModeText');
+            const DARK_MODE_KEY = 'descubreTuElemento_dark_mode';
+
+            function applyDarkMode(isDark) {
+                if (isDark) {
+                    document.body.classList.add('dark-mode');
+                    darkModeIcon.className = 'fa-solid fa-sun text-amber-400';
+                    darkModeText.textContent = 'Modo Claro';
+                } else {
+                    document.body.classList.remove('dark-mode');
+                    darkModeIcon.className = 'fa-solid fa-moon text-slate-700';
+                    darkModeText.textContent = 'Modo Oscuro';
+                }
+            }
+
+            if (localStorage.getItem(DARK_MODE_KEY) === 'true') {
+                applyDarkMode(true);
+            }
+
+            darkModeToggleBtn.addEventListener('click', () => {
+                const isDarkNow = !document.body.classList.contains('dark-mode');
+                applyDarkMode(isDarkNow);
+                localStorage.setItem(DARK_MODE_KEY, isDarkNow ? 'true' : 'false');
+            });
+
+            // 2. Acordeones
+            document.querySelectorAll('.accordion-header').forEach(header => {
                 header.addEventListener('click', () => {
-                    const content = document.getElementById(header.dataset.accordion);
-                    const isActive = content.classList.contains('active');
+                    const contentId = header.dataset.accordion;
+                    const content = document.getElementById(contentId);
+                    const isCurrentlyActive = content.classList.contains('active');
+                    
                     document.querySelectorAll('.accordion-content.active').forEach(activeContent => {
                         if (activeContent !== content) {
                             activeContent.classList.remove('active');
-                            activeContent.previousElementSibling.querySelector('.fa-chevron-down').style.transform = 'rotate(0deg)';
+                            const arrow = activeContent.previousElementSibling?.querySelector('.fa-chevron-down');
+                            if (arrow) arrow.style.transform = 'rotate(0deg)';
                         }
                     });
-                    content.classList.toggle('active');
-                    header.querySelector('.fa-chevron-down').style.transform = content.classList.contains('active') ? 'rotate(180deg)' : 'rotate(0deg)';
+
+                    if (isCurrentlyActive) {
+                        content.classList.remove('active');
+                        header.querySelector('.fa-chevron-down').style.transform = 'rotate(0deg)';
+                    } else {
+                        content.classList.add('active');
+                        header.querySelector('.fa-chevron-down').style.transform = 'rotate(180deg)';
+                    }
                 });
             });
 
-            // Speech Recognition
-            function checkSpeechRecognitionSupport() { return 'webkitSpeechRecognition' in window || 'SpeechRecognition' in window; }
+            // 3. Motor de Reconocimiento de Voz Pro (Auto-reinicio, Anti-duplicado Móvil, Vista en Vivo + Rescate, Wake Lock)
+            function checkSpeechRecognitionSupport() {
+                return 'webkitSpeechRecognition' in window || 'SpeechRecognition' in window;
+            }
+
+            // Aviso automático si se abre desde navegador interno de Instagram / TikTok / Facebook
+            const inAppWarningEl = document.getElementById('inAppBrowserWarning');
+            if (isInAppBrowser && inAppWarningEl) {
+                inAppWarningEl.classList.remove('hidden');
+            }
+            const dismissInAppBtn = document.getElementById('dismissInAppWarningBtn');
+            if (dismissInAppBtn && inAppWarningEl) {
+                dismissInAppBtn.addEventListener('click', () => inAppWarningEl.classList.add('hidden'));
+            }
+
+            // Crear caja de vista previa en vivo debajo de cada bloque de micrófono
+            document.querySelectorAll('.btn-mic').forEach(btn => {
+                const targetId = btn.dataset.target;
+                const btnRow = btn.parentElement;
+                if (btnRow && !document.getElementById(`interim-${targetId}`)) {
+                    const interimDiv = document.createElement('div');
+                    interimDiv.id = `interim-${targetId}`;
+                    interimDiv.className = 'live-interim-box no-print hidden mt-2 px-3 py-2 rounded-xl text-xs leading-relaxed flex items-start gap-2';
+                    interimDiv.innerHTML = '<span class="inline-block w-2 h-2 rounded-full bg-indigo-500 animate-pulse mt-1 flex-shrink-0"></span><div class="flex-1"><span class="font-bold uppercase tracking-wider text-[10px] mr-1.5 opacity-80">En vivo:</span><span class="interim-text italic">Escuchando tu voz... habla tranquilo.</span></div>';
+                    btnRow.insertAdjacentElement('afterend', interimDiv);
+                }
+            });
+
+            async function requestWakeLock() {
+                if ('wakeLock' in navigator) {
+                    try {
+                        wakeLock = await navigator.wakeLock.request('screen');
+                    } catch (err) {
+                        wakeLock = null;
+                    }
+                }
+            }
+
+            async function releaseWakeLock() {
+                if (wakeLock) {
+                    try {
+                        await wakeLock.release();
+                    } catch (err) {}
+                    wakeLock = null;
+                }
+            }
+
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible' && isRecording && !userRequestedStop) {
+                    requestWakeLock();
+                }
+            });
+
+            function normalizeSpeechText(str) {
+                return (str || '').toLowerCase().replace(/\s+/g, ' ').trim();
+            }
+
+            function appendTranscriptSafely(rawText) {
+                if (!activeTargetTextarea) return;
+                let textToAppend = (rawText || '').replace(/\s+/g, ' ').trim();
+                if (!textToAppend) return;
+
+                const now = Date.now();
+                const norm = normalizeSpeechText(textToAppend);
+                const currentVal = activeTargetTextarea.value.trim();
+                const currentNorm = normalizeSpeechText(currentVal);
+
+                // Filtro anti-duplicado para Chrome Android / reinicios rápidos
+                if (now - lastCommittedAt < 5000) {
+                    if (norm === lastCommittedNorm || currentNorm.endsWith(norm)) {
+                        return;
+                    }
+                    if (lastCommittedNorm && norm.startsWith(lastCommittedNorm + ' ')) {
+                        const extraPart = textToAppend.slice(lastCommittedNorm.length).trim();
+                        if (!extraPart) return;
+                        textToAppend = extraPart;
+                    }
+                }
+
+                // Punto automático suave tras pausas prolongadas (>3.5s) para mantener claridad
+                const isLongPause = lastCommittedAt > 0 && (now - lastCommittedAt > 3500);
+                if (currentVal.length > 0) {
+                    if (isLongPause && !/[.!?…:;]$/.test(currentVal)) {
+                        textToAppend = textToAppend.charAt(0).toUpperCase() + textToAppend.slice(1);
+                        activeTargetTextarea.value = currentVal + '. ' + textToAppend;
+                    } else {
+                        activeTargetTextarea.value = currentVal + ' ' + textToAppend;
+                    }
+                } else {
+                    activeTargetTextarea.value = textToAppend;
+                }
+                activeTargetTextarea.scrollTop = activeTargetTextarea.scrollHeight;
+
+                lastCommittedNorm = normalizeSpeechText(textToAppend);
+                lastCommittedAt = now;
+
+                saveProgress();
+                updateProgressCounters();
+            }
+
+            function updateLiveInterimUI(text) {
+                if (!activeTargetId) return;
+                const box = document.getElementById(`interim-${activeTargetId}`);
+                if (!box) return;
+                const span = box.querySelector('.interim-text');
+                if (span) {
+                    span.textContent = text && text.trim()
+                        ? text.trim()
+                        : 'Escuchando tu voz... habla tranquilo.';
+                }
+            }
+
+            function showActiveRecordingUI(buttonEl, targetId) {
+                buttonEl.classList.add('recording-active');
+                buttonEl.innerHTML = '<i class="fa-solid fa-pause"></i> <span>Pausar / Detener</span>';
+                const indicator = document.getElementById(`recording-${targetId}`);
+                if (indicator) {
+                    indicator.classList.remove('hidden');
+                    indicator.classList.add('flex');
+                }
+                const interimBox = document.getElementById(`interim-${targetId}`);
+                if (interimBox) {
+                    interimBox.classList.remove('hidden');
+                    const span = interimBox.querySelector('.interim-text');
+                    if (span) span.textContent = 'Escuchando tu voz... habla tranquilo.';
+                }
+            }
+
+            function stopRecordingUI() {
+                isRecording = false;
+                activeTargetId = null;
+                activeTargetTextarea = null;
+                currentInterimText = '';
+                document.querySelectorAll('.btn-mic').forEach(btn => {
+                    btn.classList.remove('recording-active');
+                    const targetTa = document.getElementById(btn.dataset.target);
+                    const hasText = targetTa && targetTa.value.trim().length > 0;
+                    btn.innerHTML = hasText
+                        ? '<i class="fa-solid fa-microphone"></i> <span>Continuar grabando</span>'
+                        : '<i class="fa-solid fa-microphone"></i> <span>Grabar respuesta</span>';
+                });
+                document.querySelectorAll('.recording-indicator').forEach(ind => {
+                    ind.classList.add('hidden');
+                    ind.classList.remove('flex');
+                });
+                document.querySelectorAll('.live-interim-box').forEach(box => {
+                    box.classList.add('hidden');
+                });
+            }
+
+            function rescuePendingAndFinish(showSavedToast = false) {
+                if (stopRescueTimer) {
+                    clearTimeout(stopRescueTimer);
+                    stopRescueTimer = null;
+                }
+                if (restartTimer) {
+                    clearTimeout(restartTimer);
+                    restartTimer = null;
+                }
+                if (currentInterimText && currentInterimText.trim()) {
+                    appendTranscriptSafely(currentInterimText);
+                    currentInterimText = '';
+                }
+                releaseWakeLock();
+                stopRecordingUI();
+                if (showSavedToast) {
+                    showToast('Grabación guardada sin perder audio.', 'success', 1800);
+                }
+            }
+
             function initSpeechRecognition() {
                 const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
                 if (!SpeechRecognitionAPI) return null;
+
                 const instance = new SpeechRecognitionAPI();
-                instance.lang = 'es-ES';
-                instance.continuous = true;
-                instance.interimResults = false;
-                instance.onresult = event => {
-                    let finalTranscript = '';
+                instance.lang = 'es-AR';
+                instance.continuous = !isAndroid;
+                instance.interimResults = true;
+                instance.maxAlternatives = 1;
+
+                instance.onstart = () => {
+                    consecutiveErrors = 0;
+                };
+
+                instance.onresult = (event) => {
+                    consecutiveErrors = 0;
+                    let newlyFinalized = '';
+                    let interimTranscript = '';
+
                     for (let i = event.resultIndex; i < event.results.length; ++i) {
-                        if (event.results[i].isFinal) finalTranscript += event.results[i][0].transcript;
-                    }
-                    if (currentTextarea && finalTranscript) {
-                        if (currentTextarea.value.trim().length > 0 && !currentTextarea.value.endsWith('\n\n') && !currentTextarea.value.endsWith(' ')) {
-                             currentTextarea.value += currentTextarea.value.endsWith('\n') ? '\n' : '\n\n';
+                        const res = event.results[i];
+                        const chunk = (res[0] && res[0].transcript) ? res[0].transcript.trim() : '';
+                        if (!chunk) continue;
+
+                        if (res.isFinal) {
+                            if (!processedResultIndices.has(i)) {
+                                processedResultIndices.add(i);
+                                newlyFinalized += (newlyFinalized ? ' ' : '') + chunk;
+                            }
+                        } else {
+                            interimTranscript += (interimTranscript ? ' ' : '') + chunk;
                         }
-                        currentTextarea.value += finalTranscript.trim() + " ";
-                        saveProgress();
+                    }
+
+                    if (newlyFinalized) {
+                        appendTranscriptSafely(newlyFinalized);
+                    }
+                    currentInterimText = interimTranscript;
+                    updateLiveInterimUI(interimTranscript);
+                };
+
+                instance.onerror = (event) => {
+                    const errCode = event.error;
+                    if (errCode === 'no-speech') return;
+                    if (errCode === 'not-allowed' || errCode === 'service-not-allowed') {
+                        userRequestedStop = true;
+                        showToast('Permiso de micrófono denegado. Revisa los permisos del navegador o ábrelo en Chrome/Safari.', 'error', 4500);
+                        rescuePendingAndFinish(false);
+                        return;
+                    }
+                    if (errCode === 'audio-capture') {
+                        userRequestedStop = true;
+                        showToast('No se detectó un micrófono disponible en tu dispositivo.', 'error', 4000);
+                        rescuePendingAndFinish(false);
+                        return;
+                    }
+                    if (errCode === 'aborted' && userRequestedStop) return;
+
+                    consecutiveErrors++;
+                    if (consecutiveErrors >= 5) {
+                        userRequestedStop = true;
+                        showToast('El servicio de voz se interrumpió. Verifica tu conexión o usa el micrófono de tu teclado.', 'error', 4500);
+                        rescuePendingAndFinish(false);
                     }
                 };
-                instance.onerror = event => {
-                    console.error('Speech recognition error', event.error, event.message);
-                    let msg = 'Error en reconocimiento de voz.';
-                    if (event.error === 'no-speech') msg = 'No se detectó voz.';
-                    else if (event.error === 'audio-capture') msg = 'Problema con micrófono.';
-                    else if (event.error === 'not-allowed') msg = 'Permiso de micrófono denegado.';
-                    alert(msg);
-                    if (isRecording) stopRecordingUI(document.querySelector(`.record-btn[data-target="${currentTextarea?.id}"]`) || null, !currentTextarea);
-                };
-                 instance.onend = () => {
-                    if (isRecording) {
-                        stopRecordingUI(document.querySelector(`.record-btn[data-target="${currentTextarea?.id}"]`) || null, !currentTextarea);
+
+                instance.onend = () => {
+                    if (currentInterimText && currentInterimText.trim()) {
+                        appendTranscriptSafely(currentInterimText);
+                        currentInterimText = '';
+                    }
+
+                    if (isRecording && !userRequestedStop) {
+                        if (restartTimer) clearTimeout(restartTimer);
+                        restartTimer = setTimeout(() => {
+                            if (!isRecording || userRequestedStop) return;
+                            try {
+                                processedResultIndices.clear();
+                                recognition = initSpeechRecognition();
+                                if (recognition) {
+                                    recognition.start();
+                                    updateLiveInterimUI('');
+                                }
+                            } catch (err) {
+                                consecutiveErrors++;
+                                if (consecutiveErrors >= 5) {
+                                    userRequestedStop = true;
+                                    rescuePendingAndFinish(false);
+                                }
+                            }
+                        }, isAndroid ? 140 : 200);
+                    } else {
+                        const wasGracefulStop = Boolean(stopRescueTimer);
+                        rescuePendingAndFinish(wasGracefulStop);
                     }
                 };
+
                 return instance;
             }
-            function stopRecordingUI(buttonEl, forceAll = false) {
-                isRecording = false;
-                if (forceAll) {
-                    document.querySelectorAll('.record-btn').forEach(btn => {
-                        btn.innerHTML = '<i class="fas fa-microphone"></i> Grabar';
-                        const indicator = document.getElementById(`recording-${btn.dataset.target}`);
-                        if (indicator) indicator.style.display = 'none';
-                    });
-                } else if (buttonEl) {
-                    buttonEl.innerHTML = '<i class="fas fa-microphone"></i> Grabar';
-                    const indicator = document.getElementById(`recording-${buttonEl.dataset.target}`);
-                    if (indicator) indicator.style.display = 'none';
+
+            function startRecordingFor(buttonEl, targetId, textarea) {
+                userRequestedStop = false;
+                consecutiveErrors = 0;
+                currentInterimText = '';
+                processedResultIndices.clear();
+                activeTargetId = targetId;
+                activeTargetTextarea = textarea;
+
+                recognition = initSpeechRecognition();
+                if (!recognition) {
+                    showToast('No se pudo iniciar el micrófono en este navegador.', 'error', 3500);
+                    stopRecordingUI();
+                    return;
+                }
+
+                try {
+                    recognition.start();
+                    isRecording = true;
+                    showActiveRecordingUI(buttonEl, targetId);
+                    requestWakeLock();
+                    showToast('Escuchando... habla sin apuro (puedes hacer pausas para pensar).', 'brand', 2400);
+                } catch (err) {
+                    console.error('Error al iniciar dictado:', err);
+                    rescuePendingAndFinish(false);
+                    showToast('No se pudo activar el micrófono. Intenta nuevamente.', 'error', 3000);
                 }
             }
-            document.querySelectorAll('.record-btn').forEach(button => {
+
+            function requestGracefulStop(showSavedToast = true) {
+                if (userRequestedStop && stopRescueTimer) return;
+                userRequestedStop = true;
+                if (restartTimer) {
+                    clearTimeout(restartTimer);
+                    restartTimer = null;
+                }
+                if (recognition) {
+                    try { recognition.stop(); } catch (err) {}
+                }
+                if (stopRescueTimer) clearTimeout(stopRescueTimer);
+                stopRescueTimer = setTimeout(() => {
+                    rescuePendingAndFinish(showSavedToast);
+                }, 450);
+            }
+
+            document.querySelectorAll('.btn-mic').forEach(button => {
                 button.addEventListener('click', function() {
-                    if (!checkSpeechRecognitionSupport()) { alert('Grabación no soportada. Escribe o usa Chrome/Edge.'); return; }
-                    currentTextarea = document.getElementById(this.dataset.target);
-                    const recordingIndicator = document.getElementById(`recording-${this.dataset.target}`);
+                    if (!checkSpeechRecognitionSupport()) {
+                        showToast('Tu navegador no soporta dictado directo. Ábrelo en Chrome/Safari o usa el micrófono de tu teclado.', 'error', 4500);
+                        return;
+                    }
+
+                    const targetId = this.dataset.target;
+                    const textarea = document.getElementById(targetId);
+
                     if (isRecording) {
-                        if (recognition) recognition.stop();
-                        stopRecordingUI(this); 
+                        const clickedSameButton = (activeTargetId === targetId);
+                        if (clickedSameButton) {
+                            requestGracefulStop(true);
+                        } else {
+                            userRequestedStop = true;
+                            if (restartTimer) clearTimeout(restartTimer);
+                            if (recognition) {
+                                recognition.onend = null;
+                                recognition.onresult = null;
+                                recognition.onerror = null;
+                                try { recognition.stop(); } catch (err) {}
+                            }
+                            rescuePendingAndFinish(false);
+                            startRecordingFor(this, targetId, textarea);
+                        }
                     } else {
-                        if (!recognition || (recognition.constructor.name === 'SpeechRecognition' && recognition.readyState === undefined)) { 
-                            recognition = initSpeechRecognition();
-                        }
-                        if (!recognition) { alert("No se pudo inicializar grabación."); return; }
-                        try {
-                            recognition.start();
-                            isRecording = true;
-                            recordingIndicator.style.display = 'inline';
-                            this.innerHTML = '<i class="fas fa-stop-circle"></i> Detener';
-                        } catch (e) {
-                            alert("Error al iniciar grabación: " + e.message);
-                            stopRecordingUI(this);
-                        }
+                        startRecordingFor(this, targetId, textarea);
                     }
                 });
             });
 
-            // Autosave
-            const allTextareas = document.querySelectorAll('textarea');
-            let saveTimeout;
-            allTextareas.forEach(textarea => {
-                textarea.addEventListener('input', () => {
-                    clearTimeout(saveTimeout);
-                    saveTimeout = setTimeout(saveProgress, 1000);
+            // 4. Autoguardado, Sesiones Múltiples y Gamificación
+            const participantInput = document.getElementById('participantName');
+            let autosaveTimer = null;
+
+            function getFormData() {
+                const data = {
+                    participantName: participantInput.value.trim(),
+                    updatedAt: new Date().toLocaleString('es-AR')
+                };
+                allFieldIds.forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) data[id] = el.value;
                 });
-            });
+                return data;
+            }
+
+            function setFormData(data) {
+                participantInput.value = data.participantName || '';
+                allFieldIds.forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.value = data[id] || '';
+                });
+                updateProgressCounters();
+                stopRecordingUI();
+            }
+
             function saveProgress() {
-                const saveData = {};
-                allTextareas.forEach(ta => saveData[ta.id] = ta.value);
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(saveData));
-                const indicator = document.getElementById('saveIndicator');
-                indicator.style.opacity = '1';
-                setTimeout(() => indicator.style.opacity = '0', 2000);
+                const data = getFormData();
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+                // Compatibilidad con claves de la versión original por si el usuario tenía datos previos
+                allFieldIds.forEach(id => {
+                    if (data[id] !== undefined) localStorage.setItem(id, data[id]);
+                });
             }
+
             function loadProgress() {
-                const savedData = localStorage.getItem(STORAGE_KEY);
-                if (savedData) {
-                    const data = JSON.parse(savedData);
-                    for (const id in data) {
-                        const ta = document.getElementById(id);
-                        if (ta) ta.value = data[id];
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    try {
+                        setFormData(JSON.parse(raw));
+                    } catch (e) {}
+                } else {
+                    // Recuperar de la versión clásica si existían
+                    const fallbackData = {};
+                    allFieldIds.forEach(id => {
+                        const oldVal = localStorage.getItem(id);
+                        if (oldVal) fallbackData[id] = oldVal;
+                    });
+                    setFormData(fallbackData);
+                }
+                renderSavedSessionsList();
+            }
+
+            document.querySelectorAll('textarea, #participantName').forEach(el => {
+                el.addEventListener('input', () => {
+                    clearTimeout(autosaveTimer);
+                    autosaveTimer = setTimeout(() => {
+                        saveProgress();
+                        updateProgressCounters();
+                        stopRecordingUI();
+                    }, 500);
+                });
+            });
+
+            // Gestión de Múltiples Sesiones / Clientes
+            function getSavedSessions() {
+                try {
+                    return JSON.parse(localStorage.getItem(SESSIONS_KEY) || '{}');
+                } catch (e) {
+                    return {};
+                }
+            }
+
+            function renderSavedSessionsList() {
+                const sessions = getSavedSessions();
+                const bar = document.getElementById('savedSessionsBar');
+                const select = document.getElementById('savedSessionsSelect');
+                const keys = Object.keys(sessions);
+
+                if (keys.length === 0) {
+                    bar.classList.add('hidden');
+                    return;
+                }
+                bar.classList.remove('hidden');
+                select.innerHTML = '<option value="">-- Cargar sesión guardada (' + keys.length + ') --</option>';
+                keys.forEach(k => {
+                    const opt = document.createElement('option');
+                    opt.value = k;
+                    opt.textContent = `${sessions[k].participantName || k} (${sessions[k].updatedAt || ''})`;
+                    select.appendChild(opt);
+                });
+            }
+
+            document.getElementById('saveSessionBtn').addEventListener('click', () => {
+                let name = participantInput.value.trim();
+                if (!name) {
+                    name = prompt('Ingresa el nombre del participante o cliente para guardar su sesión:');
+                    if (!name) return;
+                    participantInput.value = name;
+                }
+                const sessions = getSavedSessions();
+                const sessionKey = name.toLowerCase().replace(/\s+/g, '_');
+                sessions[sessionKey] = getFormData();
+                localStorage.setItem(SESSIONS_KEY, JSON.stringify(sessions));
+                saveProgress();
+                renderSavedSessionsList();
+                showToast(`Sesión de "${name}" guardada correctamente.`, 'success', 2500);
+            });
+
+            document.getElementById('newSessionBtn').addEventListener('click', () => {
+                if (confirm('¿Iniciar una ficha en blanco para una nueva persona? (Asegúrate de haber tocado "Guardar" si quieres conservar la actual)')) {
+                    setFormData({});
+                    localStorage.removeItem(STORAGE_KEY);
+                    document.getElementById('exportArea').classList.add('hidden');
+                    showToast('Ficha limpia lista para nueva sesión.', 'info', 2000);
+                }
+            });
+
+            document.getElementById('exportJsonBtn').addEventListener('click', () => {
+                const data = getFormData();
+                const nameSlug = (data.participantName || 'Participante').replace(/\s+/g, '-');
+                const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `Ficha-Elemento-${nameSlug}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+                showToast('Archivo de Ficha descargado.', 'success', 3000);
+            });
+
+            // Función inteligente para interpretar texto libre, reportes exportados o JSON
+            function processImportedContent(rawContent, sourceFileName = '') {
+                const trimmed = (rawContent || '').trim();
+                if (!trimmed) {
+                    showToast('El contenido está vacío.', 'error', 2500);
+                    return;
+                }
+
+                if (trimmed.startsWith('{') && trimmed.endsWith('}')) {
+                    try {
+                        const importedData = JSON.parse(trimmed);
+                        setFormData(importedData);
+                        saveProgress();
+                        if (importedData.participantName) {
+                            const sessions = getSavedSessions();
+                            const sessionKey = importedData.participantName.toLowerCase().replace(/\s+/g, '_');
+                            sessions[sessionKey] = importedData;
+                            localStorage.setItem(SESSIONS_KEY, JSON.stringify(sessions));
+                            renderSavedSessionsList();
+                        }
+                        showToast(`¡Ficha de "${importedData.participantName || 'Participante'}" cargada!`, 'success', 3000);
+                        return;
+                    } catch (e) {}
+                }
+
+                const extracted = {
+                    participantName: participantInput.value.trim()
+                };
+                const nameMatch = trimmed.match(/(?:CLIENTE \/ COACHEE|PARTICIPANTE|Nombre):\s*\*?([^*\n]+)/i);
+                if (nameMatch && nameMatch[1]) {
+                    extracted.participantName = nameMatch[1].trim();
+                } else if (sourceFileName && !extracted.participantName) {
+                    extracted.participantName = sourceFileName.replace(/\.(pdf|docx|txt|json|md)$/i, '').replace(/[-_]/g, ' ');
+                }
+
+                // Detección directa por Etapas / Fases (formato WhatsApp y respuestas secuenciales)
+                const s1Match = trimmed.match(/(?:ETAPA 1|FASE 1)[\s\S]*?(?=(?:ETAPA 2|FASE 2|💡|¡Me gustaría|$))/i);
+                if (s1Match) {
+                    const s1Text = s1Match[0];
+                    for (let i = 1; i <= 8; i++) {
+                        const nextDelim = i < 8 ? `${i + 1}\\.` : '---|===|ETAPA 2|FASE 2|💡|¡Me';
+                        const m = s1Text.match(new RegExp('(?:^|\\n)' + i + '\\.\\s*[^:\\n]+:\\s*([\\s\\S]*?)(?=\\n(?:' + nextDelim + ')|$)', 'i'));
+                        if (m && m[1]) {
+                            const val = m[1].trim();
+                            if (val && val !== 'Sin respuesta.') extracted[`q1_${i}`] = val;
+                        }
                     }
                 }
-            }
-            loadProgress();
 
-            // Helper to get question value
-            function getQuestionValue(id, defaultValue = 'Sin respuesta') { 
-                const el = document.getElementById(id);
-                return el && el.value ? el.value.trim() : defaultValue;
-            }
-            
-            function buildBaseExportText() { // For Fases 1, 2 and Sintesis
-                let text = "## FASE 1: REFLEXIÓN SOBRE EL PASADO Y EL PRESENTE\n\n";
-                text += "### Recuerdos de la Infancia\n";
-                text += `1. Actividades de niño/a donde perdías noción del tiempo: ${getQuestionValue('q1_1')}\n`;
-                text += `2. Habilidades destacadas de niño/a: ${getQuestionValue('q1_2')}\n`;
-                text += `3. Sueños de infancia: ${getQuestionValue('q1_3')}\n\n`;
-                text += "### Experiencias de Fluidez\n";
-                text += `1. Actividades actuales donde pierdes noción del tiempo: ${getQuestionValue('q1_4')}\n`;
-                text += `2. Actividades de satisfacción profunda: ${getQuestionValue('q1_5')}\n\n`;
-                text += "### Fortalezas y Debilidades\n";
-                text += `1. Habilidades/talentos reconocidos: ${getQuestionValue('q1_6')}\n`;
-                text += `2. Tareas realizadas con facilidad vs otros: ${getQuestionValue('q1_7')}\n`;
-                text += `3. Áreas de limitaciones/dificultades: ${getQuestionValue('q1_8')}\n\n`;
-
-                text += "## FASE 2: EXPLORACIÓN Y APERTURA A NUEVAS POSIBILIDADES\n\n";
-                text += "### Intereses y Curiosidades\n";
-                text += `1. Temas/actividades de curiosidad: ${getQuestionValue('q2_1')}\n`;
-                text += `2. Contenidos consumidos en tiempo libre: ${getQuestionValue('q2_2')}\n\n`;
-                text += "### Valores y Propósito\n";
-                text += `1. Valores fundamentales: ${getQuestionValue('q2_3')}\n`;
-                text += `2. Impacto deseado en el entorno/mundo: ${getQuestionValue('q2_4')}\n\n`;
-                text += "### Exploración de Posibilidades\n";
-                text += `1. Profesiones/carreras consideradas: ${getQuestionValue('q2_5')}\n`;
-                text += `2. Personas admiradas y por qué: ${getQuestionValue('q2_6')}\n\n`;
-                
-                const sintesisText = getQuestionValue('sintesis', '');
-                if (sintesisText && sintesisText !== 'Sin respuesta') {
-                     text += "## MI SÍNTESIS DEL \"ELEMENTO\"\n\n";
-                     text += `${sintesisText}\n\n`;
+                const s2Match = trimmed.match(/(?:ETAPA 2|FASE 2)[\s\S]*?(?=(?:💡|¡Me gustaría|$))/i);
+                if (s2Match) {
+                    const s2Text = s2Match[0];
+                    for (let i = 1; i <= 6; i++) {
+                        const nextDelim = i < 6 ? `${i + 1}\\.` : '---|===|💡|¡Me|MI PROPIA';
+                        const m = s2Text.match(new RegExp('(?:^|\\n)' + i + '\\.\\s*[^:\\n]+:\\s*([\\s\\S]*?)(?=\\n(?:' + nextDelim + ')|$)', 'i'));
+                        if (m && m[1]) {
+                            const val = m[1].trim();
+                            if (val && val !== 'Sin respuesta.') extracted[`q2_${i}`] = val;
+                        }
+                    }
                 }
-                return text;
+
+                const s3Match = trimmed.match(/(?:FASE 3|PLANIFICACIÓN Y ACCIÓN)[\s\S]*?(?=(?:---|===|TARJETA|$))/i);
+                if (s3Match) {
+                    const s3Text = s3Match[0];
+                    for (let i = 1; i <= 5; i++) {
+                        const nextDelim = i < 5 ? `${i + 1}\\.` : '---|===|TARJETA|$';
+                        const m = s3Text.match(new RegExp('(?:^|\\n)' + i + '\\.\\s*[^:\\n]+:\\s*([\\s\\S]*?)(?=\\n(?:' + nextDelim + ')|$)', 'i'));
+                        if (m && m[1]) {
+                            const val = m[1].trim();
+                            if (val && val !== 'Sin respuesta.') extracted[`q3_${i}`] = val;
+                        }
+                    }
+                }
+
+                const aiDiagMatch = trimmed.match(/(?:DIAGNÓSTICO PREVIO|NOTAS DE MENTORÍA|Diagnóstico Recibido de la IA)[^:\n]*:?\s*([\s\S]*?)(?=\n(?:---|===|FASE 3|PLANIFICACIÓN)|$)/i);
+                if (aiDiagMatch && aiDiagMatch[1]) {
+                    const val = aiDiagMatch[1].trim();
+                    if (val && val !== 'Sin respuesta.') extracted.aiReceivedAnalysis = val;
+                }
+
+                const refMatch = trimmed.match(/(?:💡\s*\*?Mi reflexión inicial\*?:\*?|MI PROPIA SÍNTESIS:?|SÍNTESIS DE PROPÓSITO:?)\s*([\s\S]*?)(?=\n(?:---|===|¡Me gustaría|ANÁLISIS PREVIO|$))/i);
+                if (refMatch && refMatch[1]) {
+                    const val = refMatch[1].trim();
+                    if (val && val !== 'Sin respuesta.') extracted.sintesis = val;
+                }
+
+                // Patrones de reserva para otros formatos (PDFs o textos con preguntas completas)
+                const patterns = [
+                    { id: 'q1_1', reg: /1\.\s*(?:Infancia|Actividades que disfrutaba|Actividades de niño\/a|¿Qué actividades disfrutabas)[^:\n]*:\s*([\s\S]*?)(?=\n2\.\s*|$)/i },
+                    { id: 'q1_2', reg: /2\.\s*(?:Destrezas|Habilidades o destrezas|Habilidades destacadas|¿Qué habilidades o destrezas)[^:\n]*:\s*([\s\S]*?)(?=\n3\.\s*|$)/i },
+                    { id: 'q1_3', reg: /3\.\s*(?:Sueños|Aspiraciones|Sueños de infancia|Sueños e ilusiones|¿Qué sueños o aspiraciones)[^:\n]*:\s*([\s\S]*?)(?=\n(?:###|Experiencias de Fluidez|4\.)|$)/i },
+                    { id: 'q1_4', reg: /(?:4\.|1\.)\s*(?:Fluidez|Actividades actuales donde pierd|Tareas actuales donde pierde|¿En qué actividades o tareas actuales)[^:\n]*:\s*([\s\S]*?)(?=\n(?:5\.|2\.)\s*|$)/i },
+                    { id: 'q1_5', reg: /(?:5\.|2\.)\s*(?:Satisfacción|Actividades que me producen|Actividades que producen|Actividades de satisfacción|¿Qué actividades te producen)[^:\n]*:\s*([\s\S]*?)(?=\n(?:###|Fortalezas y Debilidades|6\.|1\.)|$)/i },
+                    { id: 'q1_6', reg: /(?:6\.|1\.)\s*(?:Talentos|Habilidades o talentos|Habilidades\/talentos reconocidos|Talentos reconocidos|¿Qué habilidades o talentos)[^:\n]*:\s*([\s\S]*?)(?=\n(?:7\.|2\.)\s*|$)/i },
+                    { id: 'q1_7', reg: /(?:7\.|2\.)\s*(?:Tareas fáciles|Tareas que realizo|Tareas realizadas con facilidad|Habilidades fáciles|¿Qué tareas o actividades realizas)[^:\n]*:\s*([\s\S]*?)(?=\n(?:8\.|3\.)\s*|$)/i },
+                    { id: 'q1_8', reg: /(?:8\.|3\.)\s*(?:Limitaciones|Áreas donde siento|Áreas de limitaciones|Limitaciones o áreas|¿En qué áreas sientes)[^:\n]*:\s*([\s\S]*?)(?=\n(?:---|===|## FASE 2|FASE 2)|$)/i },
+                    { id: 'q2_1', reg: /FASE 2[\s\S]*?1\.\s*(?:Curiosidad|Temas o actividades|Temas\/actividades de curiosidad|Temas\/industrias|¿Qué temas)[^:\n]*:\s*([\s\S]*?)(?=\n2\.\s*|$)/i },
+                    { id: 'q2_2', reg: /FASE 2[\s\S]*?2\.\s*(?:Contenidos|Contenido que consumo|Contenidos consumidos|¿Qué tipo de contenido)[^:\n]*:\s*([\s\S]*?)(?=\n(?:###|Valores y Propósito|3\.|1\.)|$)/i },
+                    { id: 'q2_3', reg: /(?:Valores y Propósito[\s\S]*?1\.|FASE 2[\s\S]*?3\.)\s*(?:Valores fundamentales|Valores|¿Qué valores)[^:\n]*:\s*([\s\S]*?)(?=\n(?:4\.|2\.)\s*|$)/i },
+                    { id: 'q2_4', reg: /(?:Valores y Propósito[\s\S]*?2\.|FASE 2[\s\S]*?4\.)\s*(?:Impacto|Huella o impacto|Impacto deseado|¿Qué tipo de impacto)[^:\n]*:\s*([\s\S]*?)(?=\n(?:###|Exploración de|5\.|1\.)|$)/i },
+                    { id: 'q2_5', reg: /(?:Exploración de Posibilidades[\s\S]*?1\.|FASE 2[\s\S]*?5\.)\s*(?:Opciones|Carreras, profesiones|Profesiones\/carreras|¿Qué carreras)[^:\n]*:\s*([\s\S]*?)(?=\n(?:6\.|2\.)\s*|$)/i },
+                    { id: 'q2_6', reg: /(?:Exploración de Posibilidades[\s\S]*?2\.|FASE 2[\s\S]*?6\.)\s*(?:Personas que admiro|Personas admiradas|¿Qué personas admiras)[^:\n]*:\s*([\s\S]*?)(?=\n(?:---|===|MI PROPIA|SÍNTESIS)|$)/i },
+                    { id: 'q3_1', reg: /(?:FASE 3[\s\S]*?1\.|1\.\s*Metas a corto)[^:\n]*:\s*([\s\S]*?)(?=\n2\.\s*|$)/i },
+                    { id: 'q3_2', reg: /(?:FASE 3[\s\S]*?2\.|2\.\s*Metas a mediano)[^:\n]*:\s*([\s\S]*?)(?=\n3\.\s*|$)/i },
+                    { id: 'q3_3', reg: /(?:FASE 3[\s\S]*?3\.|3\.\s*Recursos)[^:\n]*:\s*([\s\S]*?)(?=\n4\.\s*|$)/i },
+                    { id: 'q3_4', reg: /(?:FASE 3[\s\S]*?4\.|4\.\s*Mentalidad)[^:\n]*:\s*([\s\S]*?)(?=\n5\.\s*|$)/i },
+                    { id: 'q3_5', reg: /(?:FASE 3[\s\S]*?5\.|5\.\s*Métricas)[^:\n]*:\s*([\s\S]*?)(?=\n(?:---|===|TARJETA)|$)/i },
+                    { id: 'aiReceivedAnalysis', reg: /(?:DIAGNÓSTICO PREVIO|NOTAS DE MENTORÍA|Diagnóstico Recibido de la IA)[^:\n]*:?\s*([\s\S]*?)(?=\n(?:---|===|FASE 3|PLANIFICACIÓN)|$)/i },
+                    { id: 'sintesis', reg: /(?:MI PROPIA SÍNTESIS|SÍNTESIS DE PROPÓSITO)[^:\n]*:?\s*([\s\S]*?)(?=\n(?:---|===|ANÁLISIS PREVIO|DIAGNÓSTICO PREVIO|FASE 3)|$)/i }
+                ];
+
+                patterns.forEach(p => {
+                    if (!extracted[p.id]) {
+                        const m = trimmed.match(p.reg);
+                        if (m && m[1]) {
+                            const val = m[1].trim();
+                            if (val && val !== 'Sin respuesta.') {
+                                extracted[p.id] = val;
+                            }
+                        }
+                    }
+                });
+
+                const matchedCount = Object.keys(extracted).filter(k => k !== 'participantName' && extracted[k]).length;
+
+                if (matchedCount >= 2) {
+                    const currentData = getFormData();
+                    const merged = { ...currentData, ...extracted };
+                    setFormData(merged);
+                    saveProgress();
+                    showToast(`¡Se detectaron y rellenaron ${matchedCount} respuestas automáticamente!`, 'success', 3500);
+                } else {
+                    if (extracted.participantName && !participantInput.value.trim()) {
+                        participantInput.value = extracted.participantName;
+                    }
+                    const aiBox = document.getElementById('aiReceivedAnalysis');
+                    const prevVal = aiBox.value.trim();
+                    aiBox.value = prevVal ? (prevVal + "\n\n=== DOCUMENTO IMPORTADO ===\n" + trimmed) : trimmed;
+                    saveProgress();
+
+                    const analisisContent = document.getElementById('analisis');
+                    if (analisisContent && !analisisContent.classList.contains('active')) {
+                        analisisContent.classList.add('active');
+                    }
+                    aiBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    showToast('Documento cargado en la sección "Análisis Recibido de la IA".', 'brand', 4000);
+                }
             }
 
-            // Export Functions
+            async function extractTextFromPdf(file) {
+                if (!window.pdfjsLib) throw new Error('Librería PDF no disponible.');
+                window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+                const arrayBuffer = await file.arrayBuffer();
+                const pdf = await window.pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+                let fullText = '';
+                for (let i = 1; i <= pdf.numPages; i++) {
+                    const page = await pdf.getPage(i);
+                    const content = await page.getTextContent();
+                    const strings = content.items.map(item => item.str);
+                    fullText += strings.join(' ') + '\n\n';
+                }
+                return fullText;
+            }
+
+            async function extractTextFromDocx(file) {
+                if (!window.mammoth) throw new Error('Librería Word no disponible.');
+                const arrayBuffer = await file.arrayBuffer();
+                const result = await window.mammoth.extractRawText({ arrayBuffer });
+                return result.value;
+            }
+
+            document.getElementById('importJsonInput').addEventListener('change', async function(e) {
+                const file = e.target.files[0];
+                if (!file) return;
+                const ext = file.name.split('.').pop().toLowerCase();
+
+                try {
+                    if (ext === 'pdf') {
+                        showToast('Leyendo documento PDF...', 'info', 2000);
+                        const pdfText = await extractTextFromPdf(file);
+                        processImportedContent(pdfText, file.name);
+                    } else if (ext === 'docx') {
+                        showToast('Leyendo documento Word...', 'info', 2000);
+                        const docxText = await extractTextFromDocx(file);
+                        processImportedContent(docxText, file.name);
+                    } else {
+                        const reader = new FileReader();
+                        reader.onload = function(evt) {
+                            processImportedContent(evt.target.result, file.name);
+                        };
+                        reader.readAsText(file);
+                    }
+                } catch (err) {
+                    console.error(err);
+                    showToast('No se pudo leer el archivo. Prueba copiando y pegando su texto con el botón "Pegar Texto".', 'error', 4000);
+                }
+                e.target.value = '';
+            });
+
+            const pasteTextModal = document.getElementById('pasteTextModal');
+            const rawPasteTextarea = document.getElementById('rawPasteTextarea');
+
+            document.getElementById('openPasteModalBtn').addEventListener('click', () => {
+                pasteTextModal.classList.toggle('hidden');
+                if (!pasteTextModal.classList.contains('hidden')) {
+                    rawPasteTextarea.focus();
+                }
+            });
+
+            document.getElementById('closePasteModalBtn').addEventListener('click', () => {
+                pasteTextModal.classList.add('hidden');
+            });
+
+            document.getElementById('processPasteBtn').addEventListener('click', () => {
+                const text = rawPasteTextarea.value;
+                processImportedContent(text);
+                rawPasteTextarea.value = '';
+                pasteTextModal.classList.add('hidden');
+            });
+
+            document.getElementById('savedSessionsSelect').addEventListener('change', function() {
+                const key = this.value;
+                if (!key) return;
+                const sessions = getSavedSessions();
+                if (sessions[key]) {
+                    setFormData(sessions[key]);
+                    saveProgress();
+                    showToast(`Sesión de "${sessions[key].participantName}" cargada.`, 'brand', 2000);
+                }
+            });
+
+            document.getElementById('deleteSessionBtn').addEventListener('click', () => {
+                const select = document.getElementById('savedSessionsSelect');
+                const key = select.value;
+                if (!key) {
+                    showToast('Selecciona primero una sesión de la lista para borrarla.', 'info', 2000);
+                    return;
+                }
+                if (confirm('¿Eliminar esta sesión guardada del historial?')) {
+                    const sessions = getSavedSessions();
+                    delete sessions[key];
+                    localStorage.setItem(SESSIONS_KEY, JSON.stringify(sessions));
+                    renderSavedSessionsList();
+                    showToast('Sesión eliminada del historial.', 'info', 2000);
+                }
+            });
+
+            // Contadores e Insignias Gamificadas
+            let medalState = { m1: false, m2: false, m3: false };
+
+            function updateProgressCounters() {
+                const countAnswered = (arr) => arr.filter(id => {
+                    const el = document.getElementById(id);
+                    return el && el.value.trim().length > 2;
+                }).length;
+
+                const c1 = countAnswered(f1Ids);
+                const c2 = countAnswered(f2Ids);
+                const c3 = countAnswered(f3Ids);
+
+                const b1 = document.getElementById('badge-fase1');
+                const b2 = document.getElementById('badge-fase2');
+                const b3 = document.getElementById('badge-fase3');
+
+                b1.textContent = `${c1}/8`;
+                b2.textContent = `${c2}/6`;
+                b3.textContent = `${c3}/5`;
+
+                b1.className = `text-xs font-semibold px-2.5 py-1 rounded-full ${c1 === 8 ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-slate-200/70 text-slate-600'}`;
+                b2.className = `text-xs font-semibold px-2.5 py-1 rounded-full ${c2 === 6 ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-slate-200/70 text-slate-600'}`;
+                b3.className = `text-xs font-semibold px-2.5 py-1 rounded-full ${c3 === 5 ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-slate-200/70 text-slate-600'}`;
+
+                // Medallas Gamificadas
+                const m1El = document.getElementById('medal-1');
+                const m2El = document.getElementById('medal-2');
+                const m3El = document.getElementById('medal-3');
+
+                if (c1 === 8) {
+                    m1El.classList.add('badge-unlocked');
+                    if (!medalState.m1) { medalState.m1 = true; showToast('🏅 ¡Insignia Desbloqueada: Explorador del Pasado!', 'brand', 3000); }
+                } else { m1El.classList.remove('badge-unlocked'); medalState.m1 = false; }
+
+                if (c2 === 6) {
+                    m2El.classList.add('badge-unlocked');
+                    if (!medalState.m2) { medalState.m2 = true; showToast('🔥 ¡Insignia Desbloqueada: Visionario de Pasiones!', 'brand', 3000); }
+                } else { m2El.classList.remove('badge-unlocked'); medalState.m2 = false; }
+
+                if (c3 === 5) {
+                    m3El.classList.add('badge-unlocked');
+                    if (!medalState.m3) { medalState.m3 = true; showToast('👑 ¡Insignia Desbloqueada: Arquitecto de Acción!', 'brand', 3000); }
+                } else { m3El.classList.remove('badge-unlocked'); medalState.m3 = false; }
+
+                const total = c1 + c2 + c3;
+                const percent = Math.round((total / 19) * 100);
+                document.getElementById('topProgressBar').style.width = `${percent}%`;
+                document.getElementById('progressBadge').textContent = `${percent}% completado`;
+            }
+
+            // 5. Compilación de Respuestas y Prompts
+            function getVal(id) {
+                const el = document.getElementById(id);
+                return el && el.value.trim() ? el.value.trim() : 'Sin respuesta.';
+            }
+
+            function buildCompiledAnswers(includePhase3 = false) {
+                const name = participantInput.value.trim();
+                let txt = "";
+                if (name) {
+                    txt += `PARTICIPANTE: ${name}\n`;
+                    txt += `FECHA: ${new Date().toLocaleDateString('es-AR')}\n\n`;
+                }
+                txt += "--- FASE 1: REFLEXIÓN SOBRE EL PASADO Y EL PRESENTE ---\n\n";
+                txt += "Recuerdos de la Infancia:\n";
+                txt += "1. Actividades que disfrutaba tanto de niño/a que perdía la noción del tiempo:\n" + getVal('q1_1') + "\n\n";
+                txt += "2. Habilidades o destrezas que me destacaban de niño/a:\n" + getVal('q1_2') + "\n\n";
+                txt += "3. Sueños o aspiraciones de la infancia:\n" + getVal('q1_3') + "\n\n";
+                txt += "Experiencias de Fluidez:\n";
+                txt += "4. Actividades actuales donde pierdo la noción del tiempo:\n" + getVal('q1_4') + "\n\n";
+                txt += "5. Actividades que me producen satisfacción profunda:\n" + getVal('q1_5') + "\n\n";
+                txt += "Fortalezas y Debilidades:\n";
+                txt += "6. Habilidades o talentos que me han reconocido otras personas:\n" + getVal('q1_6') + "\n\n";
+                txt += "7. Tareas que realizo con facilidad mientras otros se esfuerzan:\n" + getVal('q1_7') + "\n\n";
+                txt += "8. Áreas donde siento limitaciones o dificultades:\n" + getVal('q1_8') + "\n\n";
+
+                txt += "--- FASE 2: EXPLORACIÓN Y APERTURA A POSIBILIDADES ---\n\n";
+                txt += "1. Temas o actividades que me generan curiosidad y entusiasmo:\n" + getVal('q2_1') + "\n\n";
+                txt += "2. Contenido que consumo por gusto en mi tiempo libre:\n" + getVal('q2_2') + "\n\n";
+                txt += "3. Valores fundamentales en la vida y el trabajo:\n" + getVal('q2_3') + "\n\n";
+                txt += "4. Impacto o huella que me gustaría tener en el mundo:\n" + getVal('q2_4') + "\n\n";
+                txt += "5. Carreras, profesiones o proyectos considerados:\n" + getVal('q2_5') + "\n\n";
+                txt += "6. Personas que admiro y qué me inspira de ellas:\n" + getVal('q2_6') + "\n\n";
+
+                const sintesisVal = getVal('sintesis');
+                if (sintesisVal !== 'Sin respuesta.') {
+                    txt += "--- MI PROPIA SÍNTESIS DEL ELEMENTO ---\n" + sintesisVal + "\n\n";
+                }
+
+                if (includePhase3) {
+                    txt += "--- ANÁLISIS PREVIO RECIBIDO DE LA IA ---\n" + getVal('aiReceivedAnalysis') + "\n\n";
+                    txt += "--- FASE 3: PLANIFICACIÓN Y ACCIÓN ---\n\n";
+                    txt += "1. Metas a corto plazo (3-6 meses):\n" + getVal('q3_1') + "\n\n";
+                    txt += "2. Objetivos a mediano plazo (1-2 años):\n" + getVal('q3_2') + "\n\n";
+                    txt += "3. Recursos necesarios:\n" + getVal('q3_3') + "\n\n";
+                    txt += "4. Obstáculos previstos y cómo superarlos:\n" + getVal('q3_4') + "\n\n";
+                    txt += "5. Cómo mediré mi progreso:\n" + getVal('q3_5') + "\n\n";
+                }
+
+                return txt;
+            }
+
+            function displayExportResult(text) {
+                const area = document.getElementById('exportArea');
+                const ta = document.getElementById('exportTextArea');
+                ta.value = text;
+                area.classList.remove('hidden');
+                area.scrollIntoView({ behavior: 'smooth' });
+
+                navigator.clipboard.writeText(text).then(() => {
+                    showToast('¡Prompt copiado al portapapeles! Pégalo en tu IA favorita.', 'success', 3500);
+                }).catch(() => {
+                    showToast('Prompt listo. Toca "Copiar al Portapapeles".', 'info', 3000);
+                });
+            }
+
             document.getElementById('exportInitialAnalysisBtn').addEventListener('click', () => {
-                const prompt1 = document.getElementById('prompt1-text-ref').textContent; // No trim here, preserve formatting
-                let exportText = prompt1 + "\n\n"; // Prompt 1
-                exportText += "--- MIS RESPUESTAS (FASES 1, 2 Y SÍNTESIS SI EXISTE) ---\n\n";
-                exportText += buildBaseExportText();
-                displayAndCopyExportText(exportText, "Texto para análisis inicial copiado. Pégalo en la IA.");
+                const prompt1 = document.getElementById('prompt1-text-ref').textContent;
+                displayExportResult(prompt1 + "\n\n" + buildCompiledAnswers(false));
             });
 
             document.getElementById('exportPlanFeedbackBtn').addEventListener('click', () => {
-                const prompt2 = document.getElementById('prompt2-text-ref').textContent; // No trim here
-                let exportText = prompt2 + "\n\n"; // Prompt 2
-                exportText += "--- MIS DATOS COMPLETOS PARA FEEDBACK DE PLANES ---\n\n";
-                exportText += buildBaseExportText(); // F1, F2, Sintesis
-
-                const aiAnalysis = getQuestionValue('aiReceivedAnalysis', '');
-                if (aiAnalysis && aiAnalysis !== 'Sin respuesta') {
-                    exportText += "## ANÁLISIS PREVIO RECIBIDO DE LA IA (SOBRE FASES 1 Y 2)\n\n";
-                    exportText += `${aiAnalysis.trim()}\n\n`;
-                } else {
-                     exportText += "## ANÁLISIS PREVIO RECIBIDO DE LA IA (SOBRE FASES 1 Y 2)\n\n(No se proporcionó análisis previo de IA o no fue pegado en la guía)\n\n";
-                }
-
-                exportText += "## FASE 3: PLANIFICACIÓN Y ACCIÓN\n\n";
-                exportText += "### Metas y Objetivos\n";
-                exportText += `1. Metas a corto plazo (3-6 meses): ${getQuestionValue('q3_1')}\n`;
-                exportText += `2. Objetivos a mediano plazo (1-2 años): ${getQuestionValue('q3_2')}\n\n`;
-                exportText += "### Plan de Acción\n";
-                exportText += `1. Recursos necesarios: ${getQuestionValue('q3_3')}\n`;
-                exportText += `2. Obstáculos previstos y cómo superarlos: ${getQuestionValue('q3_4')}\n`;
-                exportText += `3. Medición de progreso: ${getQuestionValue('q3_5')}\n\n`;
-                
-                const sintesisTextFinal = getQuestionValue('sintesis', '');
-                 if (sintesisTextFinal && sintesisTextFinal !== 'Sin respuesta' && !exportText.includes("## MI SÍNTESIS DEL \"ELEMENTO\"")) {
-                     exportText += "## MI SÍNTESIS DEL \"ELEMENTO\"\n\n";
-                     exportText += `${sintesisTextFinal}\n\n`;
-                }
-                displayAndCopyExportText(exportText, "Texto para feedback de planes copiado. Pégalo en la IA.");
+                const prompt2 = document.getElementById('prompt2-text-ref').textContent;
+                displayExportResult(prompt2 + "\n\n" + buildCompiledAnswers(true));
             });
-            
-            function displayAndCopyExportText(textToExport, alertMessage) {
-                const exportAreaDiv = document.getElementById('exportArea');
-                const exportTextAreaEl = document.getElementById('exportTextArea');
-                exportTextAreaEl.value = textToExport;
-                exportAreaDiv.classList.remove('hidden');
-                document.getElementById('promptsReference').classList.remove('hidden'); 
-                try {
-                    navigator.clipboard.writeText(textToExport)
-                        .then(() => alert(alertMessage))
-                        .catch(err => {
-                            alert('Copia automática falló. Usa el botón "Copiar" o copia manualmente.');
-                        });
-                } catch (e) {
-                    alert('Error al copiar. Usa el botón "Copiar" o copia manually.');
-                }
-            }
-            document.getElementById('copyExportBtn').addEventListener('click', function() {
+
+            document.getElementById('copyExportBtn').addEventListener('click', () => {
                 const ta = document.getElementById('exportTextArea');
-                ta.select(); ta.setSelectionRange(0, 99999);
-                try {
-                    navigator.clipboard.writeText(ta.value)
-                        .then(() => alert('Texto copiado al portapapeles.'))
-                        .catch(err => { 
-                            if (document.execCommand('copy')) {
-                                alert('Texto copiado (método alternativo).');
-                            } else {
-                                alert('No se pudo copiar. Selecciona y Ctrl+C.');
-                            }
-                        });
-                } catch (e) {
-                     try {
-                        if (document.execCommand('copy')) {
-                             alert('Texto copiado (método alternativo).');
-                        } else {alert('No se pudo copiar. Selecciona y Ctrl+C.');}
-                    } catch (ex) {alert('No se pudo copiar. Selecciona y Ctrl+C.');}
+                if (!ta.value.trim()) return;
+                navigator.clipboard.writeText(ta.value).then(() => {
+                    showToast('Copiado al portapapeles.', 'success', 2000);
+                });
+            });
+
+            document.getElementById('downloadTxtBtn').addEventListener('click', () => {
+                const text = document.getElementById('exportTextArea').value || buildCompiledAnswers(true);
+                const nameSlug = (participantInput.value.trim() || 'Participante').replace(/\s+/g, '-');
+                const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `Descubre-tu-Elemento-${nameSlug}-${new Date().toISOString().slice(0,10)}.txt`;
+                a.click();
+                URL.revokeObjectURL(url);
+                showToast('Archivo .TXT descargado.', 'success', 2000);
+            });
+
+            function sendSummaryToWhatsapp() {
+                const name = participantInput.value.trim() || 'Participante';
+                const sintesis = getVal('sintesis');
+                const talentos = getVal('q1_6');
+                const pasiones = getVal('q2_1');
+                const meta = getVal('q3_1');
+                const msg = encodeURIComponent(
+                    `🌟 *DESCUBRE TU ELEMENTO - RESUMEN*\n` +
+                    `👤 *Nombre:* ${name}\n\n` +
+                    `✨ *Talentos Destacados:* ${talentos}\n\n` +
+                    `🔥 *Pasiones e Intereses:* ${pasiones}\n\n` +
+                    `🧭 *Mi Síntesis del Elemento:* ${sintesis}\n\n` +
+                    `🎯 *Próxima Meta (3-6 meses):* ${meta}`
+                );
+                window.open(`https://wa.me/?text=${msg}`, '_blank');
+            }
+
+            document.getElementById('shareWhatsappBtn').addEventListener('click', sendSummaryToWhatsapp);
+            document.getElementById('shareFullWhatsappBtn').addEventListener('click', sendSummaryToWhatsapp);
+
+            // 6. Generador de Tarjeta Visual "Mi Elemento" en Canvas (Descarga PNG)
+            function wrapText(ctx, text, x, y, maxWidth, lineHeight, maxLines = 4) {
+                const words = text.split(' ');
+                let line = '';
+                let linesCount = 0;
+                for (let n = 0; n < words.length; n++) {
+                    const testLine = line + words[n] + ' ';
+                    const metrics = ctx.measureText(testLine);
+                    if (metrics.width > maxWidth && n > 0) {
+                        linesCount++;
+                        if (linesCount >= maxLines) {
+                            ctx.fillText(line.trim() + '...', x, y);
+                            return y + lineHeight;
+                        }
+                        ctx.fillText(line.trim(), x, y);
+                        line = words[n] + ' ';
+                        y += lineHeight;
+                    } else {
+                        line = testLine;
+                    }
+                }
+                ctx.fillText(line.trim(), x, y);
+                return y + lineHeight;
+            }
+
+            document.getElementById('generateCardBtn').addEventListener('click', () => {
+                const canvas = document.getElementById('identityCardCanvas');
+                const ctx = canvas.getContext('2d');
+                const container = document.getElementById('cardPreviewContainer');
+
+                const name = participantInput.value.trim() || 'Mi Mapa de Vida';
+                const talentos = getVal('q1_6') !== 'Sin respuesta.' ? getVal('q1_6') : getVal('q1_7');
+                const pasiones = getVal('q2_1') !== 'Sin respuesta.' ? getVal('q2_1') : getVal('q1_4');
+                const valores = getVal('q2_3');
+                const sintesis = getVal('sintesis') !== 'Sin respuesta.' ? getVal('sintesis') : getVal('q2_4');
+                const meta = getVal('q3_1');
+
+                // Fondo Gradiente Premium
+                const grad = ctx.createLinearGradient(0, 0, 1080, 1350);
+                grad.addColorStop(0, '#1e1b4b');
+                grad.addColorStop(0.5, '#312e81');
+                grad.addColorStop(1, '#0f172a');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, 1080, 1350);
+
+                // Círculos decorativos de luz
+                ctx.fillStyle = 'rgba(99, 102, 241, 0.15)';
+                ctx.beginPath(); ctx.arc(950, 150, 300, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = 'rgba(168, 85, 247, 0.12)';
+                ctx.beginPath(); ctx.arc(120, 1200, 350, 0, Math.PI * 2); ctx.fill();
+
+                // Marco interno elegante
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
+                ctx.lineWidth = 3;
+                ctx.strokeRect(50, 50, 980, 1250);
+
+                // Encabezado
+                ctx.fillStyle = '#a5b4fc';
+                ctx.font = 'bold 26px "Plus Jakarta Sans", sans-serif';
+                ctx.fillText('GUÍA INTERACTIVA • DESCUBRE TU ELEMENTO', 90, 125);
+
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '800 58px "Plus Jakarta Sans", sans-serif';
+                ctx.fillText(name.slice(0, 28), 90, 200);
+
+                // Línea divisoria
+                ctx.fillStyle = '#6366f1';
+                ctx.fillRect(90, 230, 180, 6);
+
+                // Bloques de contenido
+                let currentY = 300;
+
+                function drawCardSection(title, iconText, content, accentColor, maxL = 3) {
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
+                    ctx.fillRect(90, currentY, 900, maxL * 42 + 85);
+                    ctx.fillStyle = accentColor;
+                    ctx.fillRect(90, currentY, 8, maxL * 42 + 85);
+
+                    ctx.fillStyle = accentColor;
+                    ctx.font = 'bold 26px "Plus Jakarta Sans", sans-serif';
+                    ctx.fillText(`${iconText}  ${title}`, 125, currentY + 45);
+
+                    ctx.fillStyle = '#f1f5f9';
+                    ctx.font = '400 28px "Plus Jakarta Sans", sans-serif';
+                    wrapText(ctx, content, 125, currentY + 92, 830, 40, maxL);
+
+                    currentY += maxL * 42 + 110;
+                }
+
+                drawCardSection('TALENTOS Y APTITUDES NATURALES', '✦', talentos, '#818cf8', 3);
+                drawCardSection('PASIONES Y FUENTES DE ENERGÍA', '🔥', pasiones, '#c084fc', 3);
+                drawCardSection('VALORES INNEGOCIABLES', '💎', valores, '#38bdf8', 2);
+                drawCardSection('MI SÍNTESIS DEL ELEMENTO', '🧭', sintesis, '#34d399', 4);
+                drawCardSection('PRÓXIMA META DE ACCIÓN', '🎯', meta, '#fbbf24', 2);
+
+                // Footer de la tarjeta
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '500 22px "Plus Jakarta Sans", sans-serif';
+                ctx.fillText('Desarrollado por Mario Espínola • Metodología Sir Ken Robinson', 90, 1265);
+                ctx.fillText(new Date().toLocaleDateString('es-AR'), 880, 1265);
+
+                container.classList.remove('hidden');
+                container.classList.add('flex');
+                container.scrollIntoView({ behavior: 'smooth' });
+
+                const link = document.createElement('a');
+                link.download = `Mi-Elemento-${name.replace(/\s+/g, '-')}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+                showToast('¡Tarjeta visual descargada como imagen PNG!', 'success', 3500);
+            });
+
+            // 7. Reiniciar Todo
+            document.getElementById('clearAllBtn').addEventListener('click', () => {
+                if (confirm('¿Estás seguro de que deseas borrar las respuestas en pantalla?')) {
+                    setFormData({});
+                    localStorage.removeItem(STORAGE_KEY);
+                    allFieldIds.forEach(id => localStorage.removeItem(id));
+                    document.getElementById('exportArea').classList.add('hidden');
+                    document.getElementById('cardPreviewContainer').classList.add('hidden');
+                    showToast('Respuestas reiniciadas.', 'info', 2000);
                 }
             });
 
-            // Clear All
-            document.getElementById('clearAllBtn').addEventListener('click', () => {
-                if (confirm('¿Borrar TODAS tus respuestas y análisis de IA? ESTO NO SE PUEDE DESHACER.')) {
-                    allTextareas.forEach(ta => ta.value = '');
-                    localStorage.removeItem(STORAGE_KEY);
-                    document.getElementById('exportArea').classList.add('hidden');
-                    document.getElementById('exportTextArea').value = '';
-                    document.getElementById('promptsReference').classList.add('hidden');
-                    alert('Todo borrado.');
-                }
-            });
-            if (!checkSpeechRecognitionSupport()) {
-                document.querySelectorAll('.record-btn').forEach(b => { b.disabled = true; b.title = "Grabación no compatible.";});
-                document.querySelectorAll('.microphone-tooltip').forEach(t => t.textContent = "Grabación no disponible.");
-            }
+            // Inicializar
+            loadProgress();
         });
     </script>
 </body>
